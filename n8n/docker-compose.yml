@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: ai_auto_order_n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # ── n8n Base Config ────────────────────────────────────────────────────
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+
+      # ── Timezone ───────────────────────────────────────────────────────────
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - TZ=Asia/Kolkata
+
+      # ── Email Credentials (copy from backend/.env) ────────────────────────
+      # These become $vars.GMAIL_USER and $vars.MANAGER_EMAIL inside workflows
+      - N8N_VARS_GMAIL_USER=${GMAIL_USER:-your@gmail.com}
+      - N8N_VARS_MANAGER_EMAIL=${MANAGER_EMAIL:-manager@store.com}
+
+      # ── Data persistence ───────────────────────────────────────────────────
+      - N8N_USER_FOLDER=/home/node/.n8n
+
+      # ── Security (change these before any public deployment) ──────────────
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin123
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/home/node/.n8n/imported-workflows:ro
+
+    # n8n needs to reach the FastAPI backend on the host machine
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  n8n_data:

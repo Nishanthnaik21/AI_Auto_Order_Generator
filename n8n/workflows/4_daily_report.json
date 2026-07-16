@@ -1,0 +1,91 @@
+{
+  "name": "4 — Daily Inventory Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "morning-trigger",
+      "name": "Every Morning at 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/dashboard/stats",
+        "options": {}
+      },
+      "id": "get-stats",
+      "name": "Get Dashboard Stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 220]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/orders?limit=5",
+        "options": {}
+      },
+      "id": "get-recent-orders",
+      "name": "Get Recent Orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const stats = $('Get Dashboard Stats').first().json;\nconst orders = $('Get Recent Orders').all().map(i => i.json);\nconst recentOrders = Array.isArray(orders[0]) ? orders[0] : orders;\n\nconst today = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });\n\nconst orderRows = recentOrders.slice(0,5).map(o =>\n  `<tr><td style=\"padding:8px 12px\">${o.po_number}</td><td style=\"padding:8px 12px\">${o.supplier?.name ?? '—'}</td><td style=\"padding:8px 12px\">$${Number(o.total_amount).toFixed(2)}</td><td style=\"padding:8px 12px\">${o.status}</td></tr>`\n).join('');\n\nreturn [{ json: { today, stats, orderRows } }];"
+      },
+      "id": "merge-data",
+      "name": "Merge & Format Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.GMAIL_USER }}",
+        "toEmail": "={{ $vars.MANAGER_EMAIL }}",
+        "subject": "=📊 Daily Inventory Report — {{ $json.today }}",
+        "emailType": "html",
+        "message": "=<html><body style=\"font-family:Arial,sans-serif;color:#1e293b\"><div style=\"max-width:640px;margin:0 auto;padding:20px\"><div style=\"background:linear-gradient(135deg,#2563EB,#4f46e5);padding:24px;border-radius:12px 12px 0 0\"><h2 style=\"color:white;margin:0\">Daily Inventory Report</h2><p style=\"color:#bfdbfe;margin:6px 0 0\">{{ $json.today }}</p></div><div style=\"background:white;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;padding:24px\"><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px\"><div style=\"background:#eff6ff;border-radius:8px;padding:14px\"><div style=\"font-size:22px;font-weight:bold;color:#2563EB\">{{ $json.stats.total_products }}</div><div style=\"font-size:12px;color:#64748b;margin-top:2px\">Total Products</div></div><div style=\"background:#fef3c7;border-radius:8px;padding:14px\"><div style=\"font-size:22px;font-weight:bold;color:#d97706\">{{ $json.stats.low_stock_count }}</div><div style=\"font-size:12px;color:#64748b;margin-top:2px\">Low Stock Items</div></div><div style=\"background:#fee2e2;border-radius:8px;padding:14px\"><div style=\"font-size:22px;font-weight:bold;color:#dc2626\">{{ $json.stats.critical_count }}</div><div style=\"font-size:12px;color:#64748b;margin-top:2px\">Critical Items</div></div><div style=\"background:#f0fdf4;border-radius:8px;padding:14px\"><div style=\"font-size:22px;font-weight:bold;color:#16a34a\">{{ $json.stats.pending_orders }}</div><div style=\"font-size:12px;color:#64748b;margin-top:2px\">Pending Orders</div></div></div><h3 style=\"font-size:14px;font-weight:600;color:#475569;margin-bottom:10px\">Recent Purchase Orders</h3><table style=\"width:100%;border-collapse:collapse;font-size:13px\"><thead><tr style=\"background:#f8fafc\"><th style=\"padding:8px 12px;text-align:left;color:#64748b\">PO Number</th><th style=\"padding:8px 12px;text-align:left;color:#64748b\">Supplier</th><th style=\"padding:8px 12px;text-align:left;color:#64748b\">Amount</th><th style=\"padding:8px 12px;text-align:left;color:#64748b\">Status</th></tr></thead><tbody>{{ $json.orderRows }}</tbody></table><div style=\"margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0\"><a href=\"http://localhost:5173\" style=\"display:inline-block;background:#2563EB;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold\">Open Dashboard →</a></div></div></div></body></html>",
+        "options": {}
+      },
+      "id": "send-report",
+      "name": "Email Daily Report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [940, 300]
+    }
+  ],
+  "connections": {
+    "Every Morning at 8 AM": {
+      "main": [
+        [{ "node": "Get Dashboard Stats", "type": "main", "index": 0 }],
+        [{ "node": "Get Recent Orders", "type": "main", "index": 0 }]
+      ]
+    },
+    "Get Dashboard Stats": {
+      "main": [[{ "node": "Merge & Format Report", "type": "main", "index": 0 }]]
+    },
+    "Get Recent Orders": {
+      "main": [[{ "node": "Merge & Format Report", "type": "main", "index": 0 }]]
+    },
+    "Merge & Format Report": {
+      "main": [[{ "node": "Email Daily Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["reporting", "daily", "email"]
+}

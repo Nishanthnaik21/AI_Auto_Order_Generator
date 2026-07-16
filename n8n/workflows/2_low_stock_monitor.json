@@ -1,0 +1,109 @@
+{
+  "name": "2 — Low Stock Alert Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */4 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/inventory/low-stock",
+        "options": {}
+      },
+      "id": "fetch-low-stock",
+      "name": "Fetch Low-Stock Items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [
+            {
+              "id": "check-count",
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        }
+      },
+      "id": "if-low-stock",
+      "name": "Any Low-Stock Items?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\n\nconst critical = items.filter(i => i.status === 'Critical');\nconst lowStock = items.filter(i => i.status === 'Low Stock');\n\nconst rows = items.map(i =>\n  `<tr style=\"border-bottom:1px solid #e2e8f0\">\n    <td style=\"padding:8px 12px\">${i.name}</td>\n    <td style=\"padding:8px 12px\">${i.category}</td>\n    <td style=\"padding:8px 12px;font-weight:bold;color:${i.status==='Critical'?'#dc2626':'#d97706'}\">${i.stock}</td>\n    <td style=\"padding:8px 12px;color:#64748b\">${i.reorder_level}</td>\n    <td style=\"padding:8px 12px\"><span style=\"background:${i.status==='Critical'?'#fee2e2':'#fef3c7'};color:${i.status==='Critical'?'#dc2626':'#92400e'};padding:2px 8px;border-radius:4px;font-size:12px\">${i.status}</span></td>\n  </tr>`\n).join('');\n\nreturn [{ json: {\n  total: items.length,\n  critical: critical.length,\n  lowStock: lowStock.length,\n  tableRows: rows,\n  items\n}}];"
+      },
+      "id": "format-alert",
+      "name": "Format Alert Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.GMAIL_USER }}",
+        "toEmail": "={{ $vars.MANAGER_EMAIL }}",
+        "subject": "=⚠️ Stock Alert — {{ $json.critical }} Critical, {{ $json.lowStock }} Low Stock Items",
+        "emailType": "html",
+        "message": "=<html><body style=\"font-family:Arial,sans-serif;color:#1e293b\"><div style=\"max-width:640px;margin:0 auto;padding:20px\"><div style=\"background:#dc2626;padding:20px 24px;border-radius:12px 12px 0 0\"><h2 style=\"color:white;margin:0\">⚠️ Low Stock Alert</h2><p style=\"color:#fecaca;margin:4px 0 0\">AI Auto Order Generator — Inventory Monitor</p></div><div style=\"background:white;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;padding:24px\"><div style=\"display:flex;gap:16px;margin-bottom:20px\"><div style=\"flex:1;background:#fee2e2;border-radius:8px;padding:12px;text-align:center\"><div style=\"font-size:24px;font-weight:bold;color:#dc2626\">{{ $json.critical }}</div><div style=\"font-size:12px;color:#991b1b\">CRITICAL</div></div><div style=\"flex:1;background:#fef3c7;border-radius:8px;padding:12px;text-align:center\"><div style=\"font-size:24px;font-weight:bold;color:#d97706\">{{ $json.lowStock }}</div><div style=\"font-size:12px;color:#92400e\">LOW STOCK</div></div><div style=\"flex:1;background:#f1f5f9;border-radius:8px;padding:12px;text-align:center\"><div style=\"font-size:24px;font-weight:bold;color:#475569\">{{ $json.total }}</div><div style=\"font-size:12px;color:#64748b\">TOTAL</div></div></div><table style=\"width:100%;border-collapse:collapse;font-size:13px\"><thead><tr style=\"background:#f8fafc\"><th style=\"padding:10px 12px;text-align:left;font-weight:600;color:#475569\">Product</th><th style=\"padding:10px 12px;text-align:left;font-weight:600;color:#475569\">Category</th><th style=\"padding:10px 12px;text-align:left;font-weight:600;color:#475569\">Stock</th><th style=\"padding:10px 12px;text-align:left;font-weight:600;color:#475569\">Min Level</th><th style=\"padding:10px 12px;text-align:left;font-weight:600;color:#475569\">Status</th></tr></thead><tbody>{{ $json.tableRows }}</tbody></table><div style=\"margin-top:20px\"><a href=\"http://localhost:5173/orders\" style=\"display:inline-block;background:#2563EB;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold;margin-right:10px\">Generate AI Orders →</a><a href=\"http://localhost:5173/inventory\" style=\"display:inline-block;background:#f1f5f9;color:#475569;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold\">View Inventory</a></div></div></div></body></html>",
+        "options": {}
+      },
+      "id": "send-stock-alert",
+      "name": "Email Stock Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1120, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { message: 'All inventory levels healthy. No alerts sent.' } }];"
+      },
+      "id": "all-good",
+      "name": "All Stock Healthy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": {
+      "main": [[{ "node": "Fetch Low-Stock Items", "type": "main", "index": 0 }]]
+    },
+    "Fetch Low-Stock Items": {
+      "main": [[{ "node": "Any Low-Stock Items?", "type": "main", "index": 0 }]]
+    },
+    "Any Low-Stock Items?": {
+      "main": [
+        [{ "node": "Format Alert Data", "type": "main", "index": 0 }],
+        [{ "node": "All Stock Healthy", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Alert Data": {
+      "main": [[{ "node": "Email Stock Alert", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["inventory", "alerts", "monitoring"]
+}

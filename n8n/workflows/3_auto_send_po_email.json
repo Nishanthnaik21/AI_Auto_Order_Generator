@@ -1,0 +1,110 @@
+{
+  "name": "3 — Auto Send PO Email to Supplier",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "po-created",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook: PO Created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "po-created-hook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "is-ai",
+              "leftValue": "={{ $json.is_ai_generated }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ]
+        }
+      },
+      "id": "if-ai-generated",
+      "name": "Is AI Generated?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:8000/api/orders/{{ $json.id }}/send-email",
+        "options": {}
+      },
+      "id": "send-email-api",
+      "name": "Send PO Email via API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://localhost:8000/api/orders/{{ $json.id }}/status",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "status", "value": "Sent via Email" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "update-status",
+      "name": "Update PO Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [900, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\": true, \"message\": \"Email sent and status updated\"}"
+      },
+      "id": "respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"success\": false, \"message\": \"Manual PO — skipped auto-send\"}"
+      },
+      "id": "respond-skip",
+      "name": "Respond Skip",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 400]
+    }
+  ],
+  "connections": {
+    "Webhook: PO Created": {
+      "main": [[{ "node": "Is AI Generated?", "type": "main", "index": 0 }]]
+    },
+    "Is AI Generated?": {
+      "main": [
+        [{ "node": "Send PO Email via API", "type": "main", "index": 0 }],
+        [{ "node": "Respond Skip", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send PO Email via API": {
+      "main": [[{ "node": "Update PO Status", "type": "main", "index": 0 }]]
+    },
+    "Update PO Status": {
+      "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["orders", "email", "webhook"]
+}

@@ -1,0 +1,109 @@
+{
+  "name": "1 — Nightly AI Purchase Order Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Every Night at 10 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/orders/generate-ai",
+        "options": {}
+      },
+      "id": "generate-ai-pos",
+      "name": "Generate AI Purchase Orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [
+            {
+              "id": "check-pos-created",
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        }
+      },
+      "id": "if-pos-created",
+      "name": "Any POs Created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const pos = $input.all();\nconst items = Array.isArray(pos[0].json) ? pos[0].json : [pos[0].json];\n\nconst summary = items.map(po => \n  `• ${po.po_number} — ${po.supplier?.name ?? 'Unknown Supplier'} — $${po.total_amount.toFixed(2)} (${po.items?.length ?? 0} items)`\n).join('\\n');\n\nreturn [{ json: { count: items.length, summary, pos: items } }];"
+      },
+      "id": "format-summary",
+      "name": "Format PO Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $vars.GMAIL_USER }}",
+        "toEmail": "={{ $vars.MANAGER_EMAIL }}",
+        "subject": "=AI Auto Order — {{ $json.count }} Purchase Order(s) Generated",
+        "emailType": "html",
+        "message": "=<html><body style=\"font-family:Arial,sans-serif;color:#1e293b;padding:20px\"><div style=\"max-width:600px;margin:0 auto\"><div style=\"background:#2563EB;padding:20px 24px;border-radius:12px 12px 0 0\"><h2 style=\"color:white;margin:0\">AI Auto Order Generator</h2><p style=\"color:#bfdbfe;margin:4px 0 0\">Nightly Purchase Orders</p></div><div style=\"background:white;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;padding:24px\"><p>Hello,</p><p>The AI engine has automatically generated <strong>{{ $json.count }} purchase order(s)</strong> tonight based on inventory demand forecasting.</p><div style=\"background:#f8fafc;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;white-space:pre-wrap\">{{ $json.summary }}</div><p style=\"margin-top:20px\">Log in to the dashboard to review and send them to suppliers.</p><a href=\"http://localhost:5173/orders\" style=\"display:inline-block;background:#2563EB;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold\">View Orders →</a></div></div></body></html>",
+        "options": {}
+      },
+      "id": "email-manager",
+      "name": "Email Manager Summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1120, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log('No low-stock items found tonight. Inventory is healthy.');\nreturn [{ json: { message: 'No action needed' } }];"
+      },
+      "id": "no-action",
+      "name": "No Low-Stock Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Every Night at 10 PM": {
+      "main": [[{ "node": "Generate AI Purchase Orders", "type": "main", "index": 0 }]]
+    },
+    "Generate AI Purchase Orders": {
+      "main": [[{ "node": "Any POs Created?", "type": "main", "index": 0 }]]
+    },
+    "Any POs Created?": {
+      "main": [
+        [{ "node": "Format PO Summary", "type": "main", "index": 0 }],
+        [{ "node": "No Low-Stock Items", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format PO Summary": {
+      "main": [[{ "node": "Email Manager Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["inventory", "ai", "automation"]
+}
