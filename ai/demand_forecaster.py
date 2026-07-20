@@ -129,3 +129,68 @@ def forecast_product(
         "recommended_reorder_qty": recommended_qty,
         "method": method,
     }
+
+def evaluate_forecaster(db: Session) -> dict:
+    """Evaluate the regression model across all products with sufficient data."""
+    import importlib
+    crud = importlib.import_module("crud")
+    from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
+    
+    products = crud.get_products(db)
+    y_true_all = []
+    y_pred_all = []
+    
+    for product in products:
+        records = crud.get_sales_for_product(db, product.id, days=90)
+        if len(records) >= MIN_RECORDS_FOR_ML:
+            df = pd.DataFrame({
+                "date": pd.to_datetime([r.sale_date for r in records]),
+                "qty": [r.quantity_sold for r in records],
+            })
+            df = df.sort_values("date")
+            df_daily = df.groupby(df["date"].dt.date)["qty"].sum().reset_index()
+            df_daily.columns = ["date", "qty"]
+            df_daily["date"] = pd.to_datetime(df_daily["date"])
+            
+            if len(df_daily) < 10:
+                continue
+                
+            split_idx = int(len(df_daily) * 0.8)
+            train_df = df_daily.iloc[:split_idx]
+            test_df = df_daily.iloc[split_idx:]
+            
+            if len(train_df) == 0 or len(test_df) == 0:
+                continue
+            
+            X_train = _build_features(pd.DatetimeIndex(train_df["date"]))
+            y_train = train_df["qty"].values
+            X_test = _build_features(pd.DatetimeIndex(test_df["date"]))
+            # Adjust trend for test
+            last_train_idx = len(train_df) - 1
+            X_test[:, 3] = np.arange(last_train_idx + 1, last_train_idx + 1 + len(test_df))
+            y_test = test_df["qty"].values
+            
+            scaler = StandardScaler()
+            X_train_scaled = scaler.fit_transform(X_train)
+            X_test_scaled = scaler.transform(X_test)
+            
+            model = RandomForestRegressor(n_estimators=100, random_state=42)
+            model.fit(X_train_scaled, y_train)
+            
+            preds = model.predict(X_test_scaled)
+            y_true_all.extend(y_test)
+            y_pred_all.extend(preds)
+            
+    if not y_true_all:
+        return {"r2_score": 0.0, "mae": 0.0, "rmse": 0.0}
+        
+    mae = mean_absolute_error(y_true_all, y_pred_all)
+    rmse = root_mean_squared_error(y_true_all, y_pred_all)
+    r2 = r2_score(y_true_all, y_pred_all)
+    
+    return {
+        "r2_score": round(r2, 4),
+        "mae": round(mae, 4),
+        "rmse": round(rmse, 4)
+    }
+

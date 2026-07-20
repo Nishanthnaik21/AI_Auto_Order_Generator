@@ -27,3 +27,17 @@ def sales_chart(months: int = 7, db: Session = Depends(get_db)):
         "labels": [m["label"] for m in monthly],
         "values": [m["value"] for m in monthly],
     }
+
+@router.get("/ai-metrics", response_model=schemas.AIMetricsResponse)
+def ai_metrics(db: Session = Depends(get_db)):
+    """Return evaluation metrics for both the Regression Forecaster and Classification Stockout models."""
+    from ai.demand_forecaster import evaluate_forecaster
+    from ai.stockout_classifier import evaluate_classifier
+    
+    regression_metrics = evaluate_forecaster(db)
+    classification_metrics = evaluate_classifier(db)
+    
+    return {
+        "regression": regression_metrics,
+        "classification": classification_metrics
+    }

@@ -19,18 +19,24 @@ This document specifies the software requirements for the AI Auto Order Generato
 - **FR-PO-01:** The system shall permit users to manually create purchase orders for suppliers.
 - **FR-PO-02:** The system shall provide an AI-driven function to automatically generate purchase orders for all low-stock items.
 - **FR-PO-03:** The AI engine shall group items by supplier so that one purchase order is generated per supplier.
-- **FR-PO-04:** The AI engine shall calculate reorder quantities based on a 30-day forecasted demand (using Linear Regression on 90 days of sales history) plus a 20% safety buffer.
+- **FR-PO-04:** The AI engine shall calculate reorder quantities based on a 30-day forecasted demand (using RandomForest Regression on 90 days of sales history) plus a 20% safety buffer.
 
-#### 2.4 Document Generation & Communication
+#### 2.4 AI Model Evaluation & Metrics
+- **FR-AI-01:** The system shall evaluate the demand forecaster returning Regression metrics (R² Score, MAE, RMSE).
+- **FR-AI-02:** The system shall feature a Stockout Classifier utilizing RandomForest Classification to predict future stockouts.
+- **FR-AI-03:** The system shall evaluate the stockout classifier returning Classification metrics (Accuracy, F1 Score, Recall, ROC-AUC).
+- **FR-AI-04:** The frontend dashboard shall visualize these metrics in real-time.
+
+#### 2.5 Document Generation & Communication
 - **FR-DOC-01:** The system shall generate PDF versions of purchase orders dynamically.
 - **FR-COM-01:** The system shall automatically email purchase orders (with the PDF attached) to the respective suppliers.
 - **FR-COM-02:** The system shall support webhook triggers to integrate with SMS/WhatsApp alert mocks.
 
-#### 2.5 Authentication & Access Control
+#### 2.6 Authentication & Access Control
 - **FR-SEC-01:** The system shall require users to authenticate using a username and password.
 - **FR-SEC-02:** Sessions shall be managed securely using JSON Web Tokens (JWT).
 
-#### 2.6 Automation (n8n Integration)
+#### 2.7 Automation (n8n Integration)
 - **FR-AUT-01:** The system shall expose REST APIs that allow n8n to trigger nightly PO generations, 4-hourly stock checks, and daily morning reports.
 
 ### 3. Non-Functional Requirements

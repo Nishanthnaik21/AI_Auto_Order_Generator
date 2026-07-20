@@ -171,3 +171,18 @@ class ForecastResult(BaseModel):
     current_stock: int
     predicted_demand_30d: float
     recommended_reorder_qty: int
+
+class RegressionMetrics(BaseModel):
+    r2_score: float
+    mae: float
+    rmse: float
+
+class ClassificationMetrics(BaseModel):
+    accuracy: float
+    f1_score: float
+    recall: float
+    roc_auc: float
+
+class AIMetricsResponse(BaseModel):
+    regression: RegressionMetrics
+    classification: ClassificationMetrics

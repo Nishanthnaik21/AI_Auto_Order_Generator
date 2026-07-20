@@ -114,6 +114,20 @@ export interface SalesChartData {
   values: number[];
 }
 
+export interface AIMetricsResponse {
+  regression: {
+    r2_score: number;
+    mae: number;
+    rmse: number;
+  };
+  classification: {
+    accuracy: number;
+    f1_score: number;
+    recall: number;
+    roc_auc: number;
+  };
+}
+
 export interface ProductCreate {
   name: string;
   category: string;
@@ -143,6 +157,7 @@ export const api = {
     stats: () => request<DashboardStats>("/api/dashboard/stats"),
     salesChart: (months = 7) =>
       request<SalesChartData>(`/api/dashboard/sales-chart?months=${months}`),
+    aiMetrics: () => request<AIMetricsResponse>("/api/dashboard/ai-metrics"),
   },
 
   // ─── Inventory ───────────────────────────────────────────────────────────

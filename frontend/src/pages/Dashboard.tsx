@@ -13,7 +13,7 @@ import {
 import { Line as LineChart } from 'react-chartjs-2';
 import { TrendingUp, Package, AlertTriangle, CheckCircle, ArrowRight, RefreshCw, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import api, { type DashboardStats, type SalesChartData, type Product } from '../api/client';
+import api, { type DashboardStats, type SalesChartData, type Product, type AIMetricsResponse } from '../api/client';
 
 ChartJS.register(
   CategoryScale,
@@ -90,6 +90,7 @@ function StatCard({
 export default function Dashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [chartData, setChartData] = useState<SalesChartData | null>(null);
+  const [aiMetrics, setAiMetrics] = useState<AIMetricsResponse | null>(null);
   const [lowStockItems, setLowStockItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [generatingPO, setGeneratingPO] = useState(false);
@@ -98,13 +99,15 @@ export default function Dashboard() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, c, ls] = await Promise.all([
+      const [s, c, ls, m] = await Promise.all([
         api.dashboard.stats(),
         api.dashboard.salesChart(7),
         api.inventory.lowStock(),
+        api.dashboard.aiMetrics().catch(() => null), // fail gracefully
       ]);
       setStats(s);
       setChartData(c);
+      setAiMetrics(m);
       setLowStockItems(ls.slice(0, 5));
     } catch (err) {
       console.error('Dashboard fetch failed:', err);
@@ -290,6 +293,91 @@ export default function Dashboard() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* AI Metrics Section */}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
+              <Zap className="w-5 h-5 text-purple-600" />
+              AI Model Performance
+            </h3>
+            <p className="text-slate-500 text-sm mt-1">Real-time metrics for the auto-ordering ML models</p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="w-full h-32 bg-slate-50 rounded-xl animate-pulse" />
+        ) : !aiMetrics ? (
+          <div className="p-8 text-center text-slate-400 text-sm bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            ⚠️ Not enough historical data to generate AI metrics yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Regression Metrics */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-blue-500" />
+                Demand Forecaster (Regression)
+              </h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">R² Score (Accuracy)</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {(aiMetrics.regression.r2_score * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">Mean Absolute Error (MAE)</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {aiMetrics.regression.mae.toFixed(1)} units
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">Root Mean Squared Error (RMSE)</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {aiMetrics.regression.rmse.toFixed(1)} units
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Classification Metrics */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-500" />
+                Stockout Predictor (Classification)
+              </h4>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">Accuracy</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {(aiMetrics.classification.accuracy * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">F1 Score</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {aiMetrics.classification.f1_score.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">Recall</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {aiMetrics.classification.recall.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-slate-500">ROC-AUC</span>
+                  <span className="text-sm font-bold text-slate-800">
+                    {aiMetrics.classification.roc_auc.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

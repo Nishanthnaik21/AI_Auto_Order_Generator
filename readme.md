@@ -20,7 +20,9 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 |---------|--------|
 | Inventory Management (CRUD) | ✅ Done |
 | Real-time Low-Stock Detection | ✅ Done |
-| AI Demand Forecasting (scikit-learn) | ✅ Done |
+| AI Demand Forecasting (RandomForest) | ✅ Done |
+| AI Stockout Predictor (Classification) | ✅ Done |
+| AI Metrics Dashboard UI | ✅ Done |
 | Auto Purchase Order Generation | ✅ Done |
 | PDF Purchase Order Export (ReportLab) | ✅ Done |
 | Supplier Management | ✅ Done |
@@ -55,9 +57,11 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 - **Uvicorn** ASGI server
 
 ### AI & Machine Learning
-- **scikit-learn** — LinearRegression demand forecasting with temporal features
-- **Pandas** + **NumPy** — data processing
-- Safety buffer + moving average fallback when data is sparse
+- **scikit-learn** — Machine learning models and evaluation metrics
+  - **Demand Forecasting**: `RandomForestRegressor` with temporal features
+  - **Stockout Prediction**: `RandomForestClassifier` for binary stockout classification
+- **Pandas** + **NumPy** — Data processing and feature engineering
+- Real-time model evaluation metrics (R², MAE, RMSE, Accuracy, F1, ROC-AUC)
 
 ### Automation & Notifications
 - **ReportLab** — Professional PDF purchase order generation
@@ -104,7 +108,8 @@ AI-Auto-Order-Generator/
 │       └── suppliers.py         # /api/suppliers (CRUD)
 │
 ├── ai/                          # AI & automation modules
-│   ├── demand_forecaster.py     # scikit-learn ML demand prediction
+│   ├── demand_forecaster.py     # RandomForest ML demand prediction
+│   ├── stockout_classifier.py   # RandomForest stockout classification
 │   ├── po_generator.py          # Orchestrates forecast → PO creation
 │   ├── pdf_generator.py         # ReportLab PDF generation
 │   └── email_sender.py          # Gmail SMTP email sending
@@ -177,6 +182,7 @@ Open **http://localhost:5173** in your browser.
 |--------|----------|-------------|
 | GET | `/api/dashboard/stats` | KPI summary cards |
 | GET | `/api/dashboard/sales-chart` | Monthly sales chart data |
+| GET | `/api/dashboard/ai-metrics` | Real-time AI model performance metrics |
 | GET | `/api/inventory` | List products (search, filter, paginate) |
 | POST | `/api/inventory` | Add new product |
 | PUT | `/api/inventory/{id}` | Update product |
@@ -200,11 +206,13 @@ Full interactive docs: **http://localhost:8000/docs**
 
 1. **Fetches** last 90 days of `SalesRecord` data per product
 2. **Extracts** temporal features: day-of-week, day-of-month, month, trend index
-3. **Trains** a `LinearRegression` model on daily sales totals
+3. **Trains** a `RandomForestRegressor` model on daily sales totals
 4. **Predicts** demand for the next 30 days
 5. **Adds** a 20% safety buffer
 6. **Falls back** to a 30-day moving average if < 7 data points
 7. **Groups** items by supplier, creates one PO per supplier
+
+*Note: The system also includes a `RandomForestClassifier` that trains on historical data to predict the binary probability of a stockout occurring based on current stock vs. expected demand.*
 
 ---
 
