@@ -3,7 +3,7 @@
  * Base URL points to the FastAPI server running on port 8000.
  */
 
-const BASE_URL = "http://localhost:8000";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 class ApiError extends Error {
   constructor(
