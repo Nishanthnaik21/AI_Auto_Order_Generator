@@ -5,12 +5,13 @@ Suppliers router — manage supplier records.
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from auth import get_current_user
 
 import crud
 import schemas
 from database import get_db
 
-router = APIRouter(prefix="/api/suppliers", tags=["Suppliers"])
+router = APIRouter(prefix="/api/suppliers", tags=["Suppliers"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("", response_model=List[schemas.SupplierOut])

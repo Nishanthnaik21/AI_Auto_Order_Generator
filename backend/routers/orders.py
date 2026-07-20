@@ -8,6 +8,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from auth import get_current_user
 import io
 
 import crud
@@ -17,7 +18,7 @@ from database import get_db
 # Add parent directory to path for ai module
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
-router = APIRouter(prefix="/api/orders", tags=["Purchase Orders"])
+router = APIRouter(prefix="/api/orders", tags=["Purchase Orders"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("", response_model=List[schemas.PurchaseOrderOut])
@@ -106,14 +107,16 @@ def send_email(po_id: int, background_tasks: BackgroundTasks, db: Session = Depe
         raise HTTPException(status_code=400, detail="Supplier email not configured")
     try:
         from ai.email_sender import send_po_email
+        from ai.sms_sender import send_po_sms
         from ai.pdf_generator import generate_po_pdf
         pdf_bytes = generate_po_pdf(po)
 
         def _send():
             send_po_email(po, pdf_bytes)
+            send_po_sms(po)
             crud.update_po_status(db, po_id, "Sent via Email")
 
         background_tasks.add_task(_send)
-        return {"message": f"Email queued for delivery to {po.supplier.email}"}
+        return {"message": f"Email & SMS queued for delivery to {po.supplier.name}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Email failed: {str(e)}")

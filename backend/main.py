@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from database import engine, Base
 import models  # noqa: F401 — required so SQLAlchemy registers all models
 
-from routers import inventory, orders, suppliers, dashboard
+from routers import inventory, orders, suppliers, dashboard, auth
 
 # ─── Create all tables ───────────────────────────────────────────────────────
 Base.metadata.create_all(bind=engine)
@@ -52,6 +52,7 @@ app.include_router(dashboard.router)
 app.include_router(inventory.router)
 app.include_router(orders.router)
 app.include_router(suppliers.router)
+app.include_router(auth.router)
 
 
 # ─── Health check ─────────────────────────────────────────────────────────────

@@ -15,14 +15,13 @@ export default function Sidebar({ onLogout }: SidebarProps) {
   const location = useLocation();
 
   const navItems = [
-    { name: 'Dashboard',       path: '/',          icon: LayoutDashboard },
+    { name: 'Dashboard',       path: '/dashboard', icon: LayoutDashboard },
     { name: 'Inventory',       path: '/inventory', icon: Package },
     { name: 'Purchase Orders', path: '/orders',    icon: ShoppingCart },
     { name: 'Analytics',       path: '/analytics', icon: BarChart2 },
   ];
 
-  const isActive = (path: string) =>
-    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+  const isActive = (path: string) => location.pathname.startsWith(path);
 
   return (
     <aside className="w-64 glass-dark h-screen fixed left-0 top-0 flex flex-col justify-between transition-all duration-300 z-20">

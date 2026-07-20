@@ -1,7 +1,7 @@
 """
 AI Demand Forecaster
 ====================
-Uses scikit-learn (LinearRegression) to forecast demand for each product
+Uses scikit-learn (RandomForestRegressor) to forecast demand for each product
 based on historical sales records.
 
 Features used:
@@ -9,6 +9,7 @@ Features used:
   - Day-of-month (1–31)
   - Month (1–12)
   - Trend (sequential day index)
+  - Is-Weekend (0 or 1)
 
 Falls back to a simple moving average when insufficient data is available
 (< 7 sales records).
@@ -21,7 +22,7 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
 from sqlalchemy.orm import Session
 
@@ -39,6 +40,7 @@ def _build_features(dates: pd.DatetimeIndex) -> np.ndarray:
         dates.day,
         dates.month,
         np.arange(len(dates)),    # linear trend
+        (dates.dayofweek >= 5).astype(int), # weekend flag
     ])
 
 
@@ -88,7 +90,7 @@ def forecast_product(
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
 
-        model = LinearRegression()
+        model = RandomForestRegressor(n_estimators=100, random_state=42)
         model.fit(X_scaled, y)
 
         # Predict next FORECAST_DAYS days
@@ -103,7 +105,7 @@ def forecast_product(
 
         predicted_daily = model.predict(X_future_scaled)
         predicted_30d = float(np.clip(predicted_daily, 0, None).sum())
-        method = "ml"
+        method = "ml_rf"
 
     elif len(records) >= 3:
         # ── Moving average fallback ──────────────────────────────────────────

@@ -4,12 +4,13 @@ Dashboard router — aggregated stats and chart data.
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from auth import get_current_user
 
 import crud
 import schemas
 from database import get_db
 
-router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
+router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/stats", response_model=schemas.DashboardStats)

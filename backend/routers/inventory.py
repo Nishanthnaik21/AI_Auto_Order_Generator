@@ -5,12 +5,13 @@ Inventory router — manage products and stock levels.
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from auth import get_current_user
 
 import crud
 import schemas
 from database import get_db
 
-router = APIRouter(prefix="/api/inventory", tags=["Inventory"])
+router = APIRouter(prefix="/api/inventory", tags=["Inventory"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("", response_model=dict)

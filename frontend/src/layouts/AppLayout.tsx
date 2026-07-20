@@ -47,12 +47,10 @@ export default function AppLayout() {
   const confirmLogout = () => {
     setShowLogoutModal(false);
     // Clear any session state
-    localStorage.clear();
+    localStorage.removeItem('token');
     sessionStorage.clear();
-    // In a real app: redirect to /login
-    // For now, we reload to simulate session clear
-    navigate('/');
-    window.location.reload();
+    // Redirect to login
+    navigate('/login', { replace: true });
   };
 
   return (

@@ -7,6 +7,24 @@ from typing import Optional, List
 from pydantic import BaseModel, EmailStr
 
 
+# ─── Auth / User ─────────────────────────────────────────────────────────────
+
+class UserBase(BaseModel):
+    username: str
+
+class UserCreate(UserBase):
+    password: str
+
+class User(UserBase):
+    id: int
+    is_active: bool
+
+    model_config = {"from_attributes": True}
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
 # ─── Supplier ────────────────────────────────────────────────────────────────
 
 class SupplierBase(BaseModel):

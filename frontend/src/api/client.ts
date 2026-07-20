@@ -19,8 +19,14 @@ async function request<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const token = localStorage.getItem("token");
+  const headers: HeadersInit = { "Content-Type": "application/json", ...options.headers };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers,
     ...options,
   });
 
@@ -120,6 +126,19 @@ export interface ProductCreate {
 // ─── Dashboard ───────────────────────────────────────────────────────────────
 
 export const api = {
+  auth: {
+    login: async (username: string, password: string): Promise<{ access_token: string; token_type: string }> => {
+      const formData = new URLSearchParams();
+      formData.append("username", username);
+      formData.append("password", password);
+      return request<{ access_token: string; token_type: string }>("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+      });
+    },
+  },
+
   dashboard: {
     stats: () => request<DashboardStats>("/api/dashboard/stats"),
     salesChart: (months = 7) =>

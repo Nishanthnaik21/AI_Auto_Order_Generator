@@ -27,6 +27,8 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 | Email Automation (Gmail SMTP) | ✅ Done |
 | Sales Analytics Dashboard | ✅ Done |
 | Notification System (in-app alerts) | ✅ Done |
+| Authentication System (JWT + Login) | ✅ Done |
+| SMS / WhatsApp Supplier Alerts | ✅ Done |
 | Settings Page | ✅ Done |
 | Analytics Charts | ✅ Done |
 | **n8n Workflow Automation** | ✅ Done |
@@ -57,9 +59,10 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 - **Pandas** + **NumPy** — data processing
 - Safety buffer + moving average fallback when data is sparse
 
-### Automation
+### Automation & Notifications
 - **ReportLab** — Professional PDF purchase order generation
 - **Gmail SMTP** — Email POs to suppliers as PDF attachments
+- **Twilio (Mock)** — SMS / WhatsApp PO notifications
 - **n8n** — Visual workflow automation (scheduled PO generation, stock alerts, daily reports)
 
 ---
@@ -141,7 +144,7 @@ cd AI-Auto-Order-Generator
 ```bash
 cd backend
 pip install -r requirements.txt
-python seed_data.py         # Seeds demo data (run once)
+python seed_data.py         # Seeds demo data + admin user (run once)
 uvicorn main:app --reload --port 8000
 ```
 
@@ -162,6 +165,10 @@ Then import workflows from `n8n/workflows/` via the n8n UI. See `n8n/README.md` 
 
 Open **http://localhost:5173** in your browser.
 
+**Default Login:**
+- Username: `admin`
+- Password: `admin`
+
 ---
 
 ## API Reference
@@ -179,10 +186,11 @@ Open **http://localhost:5173** in your browser.
 | POST | `/api/orders` | Create manual PO |
 | POST | `/api/orders/generate-ai` | AI-generate POs for all low-stock items |
 | GET | `/api/orders/{id}/pdf` | Download PO as PDF |
-| POST | `/api/orders/{id}/send-email` | Email PO to supplier |
+| POST | `/api/orders/{id}/send-email` | Email + SMS PO to supplier |
 | PUT | `/api/orders/{id}/status` | Update PO status |
 | GET | `/api/suppliers` | List suppliers |
 | POST | `/api/suppliers` | Add supplier |
+| POST | `/api/auth/login` | Login and get JWT token |
 
 Full interactive docs: **http://localhost:8000/docs**
 
@@ -286,8 +294,6 @@ n8n is a visual, self-hosted automation tool. It connects to the FastAPI backend
 
 ## Future Enhancements
 
-- Login / authentication system
-- WhatsApp supplier notifications
 - Barcode / QR code scanning
 - Computer vision for shelf stock detection
 - Mobile application
