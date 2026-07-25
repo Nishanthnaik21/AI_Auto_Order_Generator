@@ -5,6 +5,7 @@ Dashboard router — aggregated stats and chart data.
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from auth import get_current_user
+from fastapi_cache.decorator import cache
 
 import crud
 import schemas
@@ -14,12 +15,14 @@ router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"], dependencies=[De
 
 
 @router.get("/stats", response_model=schemas.DashboardStats)
+@cache(expire=300)
 def dashboard_stats(db: Session = Depends(get_db)):
     """Return key KPI counts for the dashboard stat cards."""
     return crud.get_dashboard_stats(db)
 
 
 @router.get("/sales-chart", response_model=schemas.SalesChartData)
+@cache(expire=300)
 def sales_chart(months: int = 7, db: Session = Depends(get_db)):
     """Return monthly aggregated sales revenue for the line chart."""
     monthly = crud.get_monthly_sales(db, months=months)

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bell, Search, User, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Bell, Search, User, Settings, LogOut, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { type Product } from '../api/client';
 
@@ -76,11 +76,11 @@ export default function Header({ onLogout }: HeaderProps) {
   };
 
   return (
-    <header className="h-20 px-8 flex items-center justify-between glass sticky top-0 z-10 mx-6 mt-6 rounded-2xl">
+    <header className="h-[76px] px-8 flex items-center justify-between glass-card sticky top-6 z-10 mx-8 mt-6 rounded-2xl">
       {/* Global Search */}
-      <div className="relative w-96">
+      <div className="relative w-[400px] group">
         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-          <Search className="h-5 w-5 text-slate-400" />
+          <Search className="h-4 w-4 text-slate-400 group-focus-within:text-primary-500 transition-colors" />
         </div>
         <input
           type="text"
@@ -88,60 +88,60 @@ export default function Header({ onLogout }: HeaderProps) {
           onChange={(e) => setSearchVal(e.target.value)}
           onKeyDown={handleSearch}
           placeholder="Search inventory, orders... (Enter)"
-          className="block w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm"
+          className="block w-full pl-11 pr-4 py-2.5 bg-slate-100/50 hover:bg-slate-100/80 border border-transparent rounded-xl text-sm font-medium placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all duration-300"
         />
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         {/* ── Notification Bell ─────────────────────────────────────────── */}
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setNotifOpen((v) => !v)}
-            className="relative p-2 text-slate-400 hover:text-slate-600 transition-colors rounded-full hover:bg-slate-100"
+            className="relative p-2.5 text-slate-400 hover:text-primary-600 transition-all duration-300 rounded-xl hover:bg-primary-50"
             title="Notifications"
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full border-2 border-white shadow-sm flex items-center justify-center text-white text-[9px] font-bold px-0.5">
+              <span className="absolute top-1 right-1 min-w-[20px] h-[20px] bg-red-500 rounded-full border-2 border-white shadow-sm flex items-center justify-center text-white text-[10px] font-bold px-1">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
             {unreadCount === 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-slate-300 rounded-full border-2 border-white" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-slate-300 rounded-full border-2 border-white" />
             )}
           </button>
 
           {/* Notification Dropdown */}
           {notifOpen && (
-            <div className="absolute right-0 top-full mt-2 w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div className="absolute right-0 top-full mt-3 w-96 bg-white/90 backdrop-blur-xl rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-white z-50 overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300 origin-top-right">
+              <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-white/50">
                 <div>
-                  <h3 className="font-bold text-slate-800 text-sm">Notifications</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {unreadCount > 0 ? `${unreadCount} low-stock alerts` : 'All clear'}
+                  <h3 className="font-bold text-slate-900">Notifications</h3>
+                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                    {unreadCount > 0 ? `${unreadCount} low-stock alerts` : "You're all caught up"}
                   </p>
                 </div>
                 {unreadCount > 0 && (
-                  <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-0.5 rounded-full">
-                    {unreadCount} new
+                  <span className="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                    {unreadCount} New
                   </span>
                 )}
               </div>
 
-              <div className="max-h-80 overflow-y-auto">
+              <div className="max-h-[360px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200">
                 {notifLoading ? (
-                  <div className="p-6 space-y-3">
+                  <div className="p-6 space-y-4">
                     {[1, 2, 3].map((i) => (
-                      <div key={i} className="h-12 bg-slate-100 rounded-xl animate-pulse" />
+                      <div key={i} className="h-16 bg-slate-100/60 rounded-xl animate-pulse" />
                     ))}
                   </div>
                 ) : notifications.length === 0 ? (
-                  <div className="p-8 text-center">
-                    <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Bell className="w-5 h-5 text-emerald-500" />
+                  <div className="p-10 text-center flex flex-col items-center">
+                    <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center mb-4 ring-8 ring-emerald-50/50">
+                      <CheckCircle2 className="w-6 h-6 text-emerald-500" />
                     </div>
-                    <p className="text-sm font-medium text-slate-600">All stocked up!</p>
-                    <p className="text-xs text-slate-400 mt-1">No low-stock alerts right now.</p>
+                    <p className="text-sm font-bold text-slate-900">All stocked up!</p>
+                    <p className="text-xs font-medium text-slate-500 mt-1">No low-stock alerts right now.</p>
                   </div>
                 ) : (
                   notifications.map((n) => (
@@ -149,28 +149,30 @@ export default function Header({ onLogout }: HeaderProps) {
                       key={n.id}
                       to="/inventory"
                       onClick={() => setNotifOpen(false)}
-                      className="flex items-start gap-3 p-4 hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-0"
+                      className="flex items-start gap-4 p-4 hover:bg-slate-50/80 transition-colors border-b border-slate-50 last:border-0 group"
                     >
                       <div
-                        className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${
-                          n.type === 'critical' ? 'bg-red-500' : 'bg-amber-400'
-                        }`}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-slate-700">{n.title}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 truncate">{n.message}</p>
+                        className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center mt-0.5 ${
+                          n.type === 'critical' ? 'bg-red-50 text-red-500 group-hover:bg-red-100' : 'bg-amber-50 text-amber-500 group-hover:bg-amber-100'
+                        } transition-colors`}
+                      >
+                         <Bell className="w-4 h-4" />
                       </div>
-                      <span className="text-xs text-slate-400 flex-shrink-0">{n.time}</span>
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <p className="text-sm font-bold text-slate-800">{n.title}</p>
+                        <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed truncate">{n.message}</p>
+                        <span className="text-[10px] font-semibold text-slate-400 mt-2 block uppercase tracking-wider">{n.time}</span>
+                      </div>
                     </Link>
                   ))
                 )}
               </div>
 
-              <div className="p-3 border-t border-slate-100 bg-slate-50/50">
+              <div className="p-3 border-t border-slate-100 bg-slate-50/80">
                 <Link
                   to="/inventory?filter=low"
                   onClick={() => setNotifOpen(false)}
-                  className="w-full flex items-center justify-center text-xs font-medium text-blue-600 hover:text-blue-700 py-1.5"
+                  className="w-full flex items-center justify-center text-xs font-bold text-primary-600 hover:text-primary-700 py-2 hover:bg-primary-50 rounded-lg transition-colors"
                 >
                   View all low-stock items →
                 </Link>
@@ -179,51 +181,53 @@ export default function Header({ onLogout }: HeaderProps) {
           )}
         </div>
 
-        <div className="h-8 w-px bg-slate-200" />
+        <div className="h-8 w-px bg-slate-200/60" />
 
         {/* ── Profile Dropdown ──────────────────────────────────────────── */}
         <div className="relative" ref={profileRef}>
           <button
             onClick={() => setProfileOpen((v) => !v)}
-            className="flex items-center gap-3 cursor-pointer group rounded-xl px-2 py-1 hover:bg-slate-100 transition-colors"
+            className="flex items-center gap-3 cursor-pointer group rounded-xl p-1.5 hover:bg-slate-100/80 transition-colors"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-md shadow-primary-500/20 ring-2 ring-transparent group-hover:ring-primary-100 transition-all">
               <User className="w-4 h-4" />
             </div>
-            <div className="hidden md:block text-left">
-              <p className="text-sm font-semibold text-slate-700 leading-tight">Store Manager</p>
-              <p className="text-xs text-slate-400">Admin</p>
+            <div className="hidden md:block text-left pr-1">
+              <p className="text-sm font-bold text-slate-900 leading-none">Store Manager</p>
+              <p className="text-xs font-semibold text-slate-500 mt-1">Admin</p>
             </div>
-            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-300 ${profileOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {/* Profile Dropdown Menu */}
           {profileOpen && (
-            <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="p-4 border-b border-slate-100">
-                <p className="text-sm font-bold text-slate-800">Store Manager</p>
-                <p className="text-xs text-slate-400 mt-0.5">admin@store.local</p>
+            <div className="absolute right-0 top-full mt-3 w-56 bg-white/90 backdrop-blur-xl rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-white z-50 py-2 animate-in fade-in slide-in-from-top-4 duration-300 origin-top-right">
+              <div className="px-4 py-3 border-b border-slate-100 mb-2">
+                <p className="text-sm font-bold text-slate-900">Store Manager</p>
+                <p className="text-xs font-medium text-slate-500 truncate">manager@store.com</p>
               </div>
-              <div className="p-2">
-                <Link
-                  to="/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
-                >
-                  <Settings className="w-4 h-4 text-slate-400" />
-                  Settings
-                </Link>
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign Out
-                </button>
-              </div>
+              
+              <Link
+                to="/settings"
+                onClick={() => setProfileOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors mx-2 rounded-xl"
+              >
+                <Settings className="w-4 h-4 text-slate-400" />
+                Account Settings
+              </Link>
+              
+              <div className="h-px bg-slate-100 my-2 mx-4" />
+              
+              <button
+                onClick={() => {
+                  setProfileOpen(false);
+                  onLogout();
+                }}
+                className="w-[calc(100%-16px)] flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors mx-2 rounded-xl"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
             </div>
           )}
         </div>

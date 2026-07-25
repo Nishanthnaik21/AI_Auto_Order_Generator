@@ -9,6 +9,8 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi_cache import FastAPICache
+from fastapi_cache.backends.inmemory import InMemoryBackend
 
 # Ensure ai/ module is importable from within backend/
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -33,6 +35,12 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+@app.on_event("startup")
+async def startup():
+    # Initialize cache using in-memory backend for simplicity
+    # Swap to RedisBackend for distributed production deployment
+    FastAPICache.init(InMemoryBackend(), prefix="fastapi-cache")
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
 app.add_middleware(

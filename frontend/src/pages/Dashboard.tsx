@@ -65,23 +65,23 @@ function StatCard({
   loading: boolean;
 }) {
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-4 relative overflow-hidden group">
-      <div className={`absolute top-0 right-0 w-24 h-24 ${accentColor} rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110`} />
-      <div className="flex items-center gap-4">
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${accentColor.replace('/5', '/10')}`}>
+    <div className="glass-card p-6 rounded-[24px] flex flex-col gap-5 relative overflow-hidden group">
+      <div className={`absolute -top-10 -right-10 w-40 h-40 ${accentColor} blur-2xl rounded-full opacity-50 group-hover:opacity-100 group-hover:scale-125 transition-all duration-700 pointer-events-none`} />
+      <div className="flex items-center justify-between z-10">
+        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${badgeColor.split(' ')[1]} ring-4 ring-white`}>
           {icon}
         </div>
-        <div>
-          <span className="text-sm font-medium text-slate-500">{label}</span>
-          {loading ? (
-            <div className="h-8 w-20 bg-slate-100 rounded-lg animate-pulse mt-1" />
-          ) : (
-            <h3 className="text-2xl font-bold text-slate-800">{value}</h3>
-          )}
+        <div className={`flex items-center text-xs font-bold px-3 py-1.5 rounded-xl ${badgeColor} shadow-sm`}>
+          {badge}
         </div>
       </div>
-      <div className={`flex items-center text-xs font-medium w-fit px-2 py-1 rounded-md ${badgeColor}`}>
-        {badge}
+      <div className="z-10 mt-1">
+        <span className="text-sm font-semibold text-slate-500">{label}</span>
+        {loading ? (
+          <div className="h-10 w-32 bg-slate-200/50 rounded-xl animate-pulse mt-2" />
+        ) : (
+          <h3 className="text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">{value}</h3>
+        )}
       </div>
     </div>
   );
@@ -141,34 +141,42 @@ export default function Dashboard() {
         fill: true,
         label: 'Sales ($)',
         data: chartData?.values ?? [0, 0, 0, 0, 0, 0, 0],
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        borderColor: '#6366f1',
+        backgroundColor: (context: any) => {
+          const ctx = context.chart.ctx;
+          const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+          gradient.addColorStop(0, 'rgba(99, 102, 241, 0.25)');
+          gradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+          return gradient;
+        },
         tension: 0.4,
         pointRadius: 4,
+        pointHoverRadius: 6,
         pointBackgroundColor: '#ffffff',
-        pointBorderColor: '#3b82f6',
+        pointBorderColor: '#6366f1',
         pointBorderWidth: 2,
+        borderWidth: 3,
       },
     ],
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Overview</h2>
-          <p className="text-slate-500 mt-1">Here's what's happening with your inventory today.</p>
+          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Overview</h2>
+          <p className="text-slate-500 font-medium mt-1">Here's what's happening with your inventory today.</p>
         </div>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           {poMessage && (
-            <span className="text-sm font-medium text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-sm">
+            <span className="text-sm font-semibold text-slate-700 bg-white/80 backdrop-blur-md border border-slate-200 px-4 py-2.5 rounded-xl shadow-sm animate-in zoom-in-95">
               {poMessage}
             </span>
           )}
           <button
             onClick={fetchData}
-            className="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2"
+            className="px-4 py-2.5 bg-white/80 backdrop-blur-md border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -176,9 +184,9 @@ export default function Dashboard() {
           <button
             onClick={handleGeneratePO}
             disabled={generatingPO}
-            className="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors shadow-md shadow-blue-500/20 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-indigo-500 text-white rounded-xl text-sm font-bold hover:from-primary-500 hover:to-indigo-400 transition-all shadow-[0_8px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_8px_25px_rgba(99,102,241,0.4)] hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
           >
-            <Zap className="w-4 h-4" />
+            <Zap className="w-4 h-4 fill-white/20" />
             {generatingPO ? 'Generating...' : 'Generate PO (AI)'}
           </button>
         </div>
@@ -187,12 +195,12 @@ export default function Dashboard() {
       {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <StatCard
-          icon={<TrendingUp className="w-6 h-6 text-blue-600" />}
+          icon={<TrendingUp className="w-6 h-6 text-primary-600" />}
           label="Total Order Value"
           value={stats ? `$${stats.total_order_value.toLocaleString()}` : '—'}
           badge="All-time"
-          badgeColor="text-blue-700 bg-blue-50"
-          accentColor="bg-blue-500/5"
+          badgeColor="text-primary-700 bg-primary-100"
+          accentColor="bg-primary-500"
           loading={loading}
         />
         <StatCard
@@ -200,26 +208,26 @@ export default function Dashboard() {
           label="Total Products"
           value={stats?.total_products ?? '—'}
           badge="In inventory"
-          badgeColor="text-slate-500 bg-slate-100"
-          accentColor="bg-indigo-500/5"
+          badgeColor="text-indigo-700 bg-indigo-100"
+          accentColor="bg-indigo-500"
           loading={loading}
         />
         <StatCard
-          icon={<AlertTriangle className="w-6 h-6 text-red-600" />}
+          icon={<AlertTriangle className="w-6 h-6 text-rose-600" />}
           label="Low Stock Items"
           value={stats?.low_stock_count ?? '—'}
           badge="Requires attention"
-          badgeColor="text-red-600 bg-red-50"
-          accentColor="bg-red-500/5"
+          badgeColor="text-rose-700 bg-rose-100"
+          accentColor="bg-rose-500"
           loading={loading}
         />
         <StatCard
-          icon={<CheckCircle className="w-6 h-6 text-amber-600" />}
+          icon={<CheckCircle className="w-6 h-6 text-emerald-600" />}
           label="Pending Orders"
           value={stats?.pending_orders ?? '—'}
-          badge="Waiting confirmation"
-          badgeColor="text-amber-700 bg-amber-50"
-          accentColor="bg-amber-500/5"
+          badge="Waiting confirm"
+          badgeColor="text-emerald-700 bg-emerald-100"
+          accentColor="bg-emerald-500"
           loading={loading}
         />
       </div>
@@ -227,16 +235,16 @@ export default function Dashboard() {
       {/* Chart + Low Stock */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sales Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-slate-800 tracking-tight">Sales & Demand</h3>
-            <span className="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-lg">
+        <div className="lg:col-span-2 glass-card rounded-[24px] p-8 flex flex-col">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">Sales & Demand</h3>
+            <span className="text-xs font-bold text-primary-700 bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-100">
               Last 7 months
             </span>
           </div>
-          <div className="flex-1 min-h-[300px] w-full relative">
+          <div className="flex-1 min-h-[320px] w-full relative">
             {loading ? (
-              <div className="w-full h-full bg-slate-50 rounded-xl animate-pulse" />
+              <div className="w-full h-full bg-slate-100/50 rounded-2xl animate-pulse" />
             ) : (
               <LineChart options={chartOptions} data={lineData} />
             )}
@@ -244,49 +252,56 @@ export default function Dashboard() {
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col">
-          <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-lg font-bold text-slate-800 tracking-tight">Low Stock Alerts</h3>
-            <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full">
+        <div className="glass-card rounded-[24px] flex flex-col overflow-hidden">
+          <div className="p-6 pb-4 flex items-center justify-between bg-white/40">
+            <h3 className="text-lg font-extrabold text-slate-900 tracking-tight">Low Stock Alerts</h3>
+            <span className="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
               {stats?.low_stock_count ?? 0} items
             </span>
           </div>
-          <div className="flex-1 overflow-y-auto p-2">
+          <div className="flex-1 overflow-y-auto px-4 pb-2">
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-14 mx-2 mb-2 bg-slate-50 rounded-xl animate-pulse" />
+                <div key={i} className="h-16 mx-2 mb-3 bg-slate-100/60 rounded-2xl animate-pulse" />
               ))
             ) : lowStockItems.length === 0 ? (
-              <div className="p-6 text-center text-slate-400 text-sm">
-                ✅ All items are well-stocked!
+              <div className="p-10 text-center flex flex-col items-center">
+                <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mb-3">
+                  <CheckCircle className="w-6 h-6 text-emerald-500" />
+                </div>
+                <p className="text-sm font-bold text-slate-900">All items are well-stocked!</p>
               </div>
             ) : (
               lowStockItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between p-4 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer group"
+                  className="flex items-center justify-between p-4 mb-2 hover:bg-white rounded-2xl transition-all shadow-sm border border-transparent hover:border-slate-100 cursor-pointer group"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-2 h-2 rounded-full ${item.status === 'Critical' ? 'bg-red-600' : 'bg-amber-500'}`} />
+                  <div className="flex items-center gap-3.5">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-inner ${item.status === 'Critical' ? 'bg-rose-100 text-rose-500' : 'bg-amber-100 text-amber-500'}`}>
+                      <AlertTriangle className="w-5 h-5" />
+                    </div>
                     <div>
-                      <h4 className="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition-colors">
+                      <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary-600 transition-colors">
                         {item.name}
                       </h4>
-                      <p className="text-xs text-slate-500">{item.supplier?.name ?? 'No supplier'}</p>
+                      <p className="text-xs font-medium text-slate-500">{item.supplier?.name ?? 'No supplier'}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-red-500">{item.stock} left</p>
-                    <p className="text-xs text-slate-400">Min: {item.reorder_level}</p>
+                    <p className={`text-sm font-bold ${item.status === 'Critical' ? 'text-rose-600' : 'text-amber-600'}`}>
+                      {item.stock} left
+                    </p>
+                    <p className="text-xs font-semibold text-slate-400 mt-0.5">Min: {item.reorder_level}</p>
                   </div>
                 </div>
               ))
             )}
           </div>
-          <div className="p-4 border-t border-slate-100">
+          <div className="p-4 bg-slate-50/50">
             <Link
               to="/inventory"
-              className="w-full py-2.5 flex items-center justify-center gap-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+              className="w-full py-3 flex items-center justify-center gap-2 text-sm font-bold text-primary-600 bg-white hover:bg-primary-50 rounded-xl shadow-sm transition-colors border border-slate-200/60"
             >
               View All Inventory
               <ArrowRight className="w-4 h-4" />
@@ -296,81 +311,85 @@ export default function Dashboard() {
       </div>
 
       {/* AI Metrics Section */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
-        <div className="flex items-center justify-between mb-6">
+      <div className="glass-card rounded-[24px] p-8 flex flex-col relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/5 rounded-full blur-[80px] pointer-events-none" />
+        
+        <div className="flex items-center justify-between mb-8 relative z-10">
           <div>
-            <h3 className="text-lg font-bold text-slate-800 tracking-tight flex items-center gap-2">
-              <Zap className="w-5 h-5 text-purple-600" />
+            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-primary-500/20">
+                <Zap className="w-5 h-5 text-white fill-white/20" />
+              </div>
               AI Model Performance
             </h3>
-            <p className="text-slate-500 text-sm mt-1">Real-time metrics for the auto-ordering ML models</p>
+            <p className="text-slate-500 font-medium text-sm mt-2">Real-time metrics for the auto-ordering ML models</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="w-full h-32 bg-slate-50 rounded-xl animate-pulse" />
+          <div className="w-full h-32 bg-slate-100/50 rounded-2xl animate-pulse relative z-10" />
         ) : !aiMetrics ? (
-          <div className="p-8 text-center text-slate-400 text-sm bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <div className="p-8 text-center text-slate-500 font-medium text-sm bg-white/50 rounded-2xl border border-dashed border-slate-300 relative z-10">
             ⚠️ Not enough historical data to generate AI metrics yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
             {/* Regression Metrics */}
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
-              <h4 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-500" />
+            <div className="p-6 rounded-2xl bg-white/60 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="text-sm font-bold text-slate-800 mb-5 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-primary-500" />
                 Demand Forecaster (Regression)
               </h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">R² Score (Accuracy)</span>
-                  <span className="text-sm font-bold text-slate-800">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">R² Score (Accuracy)</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
                     {(aiMetrics.regression.r2_score * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">Mean Absolute Error (MAE)</span>
-                  <span className="text-sm font-bold text-slate-800">
-                    {aiMetrics.regression.mae.toFixed(1)} units
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">Mean Absolute Error (MAE)</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
+                    {aiMetrics.regression.mae.toFixed(1)} <span className="text-[10px] text-slate-500 uppercase">units</span>
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">Root Mean Squared Error (RMSE)</span>
-                  <span className="text-sm font-bold text-slate-800">
-                    {aiMetrics.regression.rmse.toFixed(1)} units
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">Root Mean Squared Error (RMSE)</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
+                    {aiMetrics.regression.rmse.toFixed(1)} <span className="text-[10px] text-slate-500 uppercase">units</span>
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Classification Metrics */}
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
-              <h4 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
+            <div className="p-6 rounded-2xl bg-white/60 border border-slate-200/60 shadow-sm hover:shadow-md transition-shadow">
+              <h4 className="text-sm font-bold text-slate-800 mb-5 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                 Stockout Predictor (Classification)
               </h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">Accuracy</span>
-                  <span className="text-sm font-bold text-slate-800">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">Accuracy</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
                     {(aiMetrics.classification.accuracy * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">F1 Score</span>
-                  <span className="text-sm font-bold text-slate-800">
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">F1 Score</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
                     {aiMetrics.classification.f1_score.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">Recall</span>
-                  <span className="text-sm font-bold text-slate-800">
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">Recall</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
                     {aiMetrics.classification.recall.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-slate-500">ROC-AUC</span>
-                  <span className="text-sm font-bold text-slate-800">
+                <div className="flex justify-between items-center bg-slate-50/50 p-3 rounded-xl">
+                  <span className="text-sm font-medium text-slate-600">ROC-AUC</span>
+                  <span className="text-sm font-extrabold text-slate-900 bg-white px-2 py-1 rounded shadow-sm">
                     {aiMetrics.classification.roc_auc.toFixed(2)}
                   </span>
                 </div>
