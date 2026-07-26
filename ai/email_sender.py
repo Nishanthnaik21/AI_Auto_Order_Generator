@@ -22,12 +22,21 @@ from dotenv import load_dotenv
 if TYPE_CHECKING:
     from models import PurchaseOrder
 
-# Load .env from backend/ directory
-_env_path = os.path.join(os.path.dirname(__file__), "../backend/.env")
-load_dotenv(_env_path)
-
-GMAIL_USER = os.getenv("GMAIL_USER", "")
-GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
+def _get_credentials():
+    # Attempt to load .env from common locations
+    possible_paths = [
+        os.path.join(os.path.dirname(__file__), "../backend/.env"),
+        os.path.join(os.getcwd(), "backend/.env"),
+        os.path.join(os.getcwd(), ".env"),
+    ]
+    for p in possible_paths:
+        if os.path.exists(p):
+            load_dotenv(p)
+            break
+    
+    gmail_user = os.getenv("GMAIL_USER", "").strip()
+    gmail_password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
+    return gmail_user, gmail_password
 
 
 def send_po_email(po: "PurchaseOrder", pdf_bytes: bytes) -> None:
@@ -35,11 +44,12 @@ def send_po_email(po: "PurchaseOrder", pdf_bytes: bytes) -> None:
     Send the purchase order PDF as an email to the supplier.
     Raises RuntimeError if email credentials are not configured.
     """
-    if not GMAIL_USER or not GMAIL_APP_PASSWORD:
+    gmail_user, gmail_password = _get_credentials()
+
+    if not gmail_user or not gmail_password or "your_email" in gmail_user:
         raise RuntimeError(
-            "Email credentials not configured. "
-            "Please copy backend/.env.example to backend/.env and set "
-            "GMAIL_USER and GMAIL_APP_PASSWORD."
+            "Email credentials not configured or placeholder used. "
+            "Please configure GMAIL_USER and GMAIL_APP_PASSWORD in backend/.env or deployment environment."
         )
 
     supplier = po.supplier
@@ -104,7 +114,7 @@ def send_po_email(po: "PurchaseOrder", pdf_bytes: bytes) -> None:
 
     # ── Build message ──────────────────────────────────────────────────────────
     msg = MIMEMultipart("mixed")
-    msg["From"] = GMAIL_USER
+    msg["From"] = gmail_user
     msg["To"] = recipient_email
     msg["Subject"] = subject
 
@@ -120,5 +130,5 @@ def send_po_email(po: "PurchaseOrder", pdf_bytes: bytes) -> None:
 
     # ── Send via Gmail SMTP ────────────────────────────────────────────────────
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
-        server.sendmail(GMAIL_USER, recipient_email, msg.as_string())
+        server.login(gmail_user, gmail_password)
+        server.sendmail(gmail_user, recipient_email, msg.as_string())

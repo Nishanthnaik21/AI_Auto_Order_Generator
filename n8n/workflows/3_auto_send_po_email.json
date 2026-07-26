@@ -37,7 +37,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://localhost:8000/api/orders/{{ $json.id }}/send-email",
+        "url": "=http://host.docker.internal:8000/api/orders/{{ $json.id }}/send-email",
         "options": {}
       },
       "id": "send-email-api",
@@ -49,7 +49,7 @@
     {
       "parameters": {
         "method": "PUT",
-        "url": "=http://localhost:8000/api/orders/{{ $json.id }}/status",
+        "url": "=http://host.docker.internal:8000/api/orders/{{ $json.id }}/status",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [

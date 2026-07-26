@@ -111,12 +111,21 @@ def send_email(po_id: int, background_tasks: BackgroundTasks, db: Session = Depe
         from ai.pdf_generator import generate_po_pdf
         pdf_bytes = generate_po_pdf(po)
 
-        def _send():
-            send_po_email(po, pdf_bytes)
-            send_po_sms(po)
-            crud.update_po_status(db, po_id, "Sent via Email")
+        def _send(target_po_id: int):
+            try:
+                from database import SessionLocal
+                with SessionLocal() as bg_db:
+                    po_fresh = crud.get_purchase_order(bg_db, target_po_id)
+                    if not po_fresh:
+                        return
+                    pdf_bytes_fresh = generate_po_pdf(po_fresh)
+                    send_po_email(po_fresh, pdf_bytes_fresh)
+                    send_po_sms(po_fresh)
+                    crud.update_po_status(bg_db, target_po_id, "Sent via Email")
+            except Exception as bg_err:
+                print(f"[ERROR] Background email/SMS task failed for PO {target_po_id}: {bg_err}")
 
-        background_tasks.add_task(_send)
+        background_tasks.add_task(_send, po_id)
         return {"message": f"Email & SMS queued for delivery to {po.supplier.name}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Email failed: {str(e)}")
