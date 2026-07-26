@@ -1,6 +1,6 @@
 # AI Auto Order Generator
 
-A full-stack intelligent inventory automation system for supermarkets, medical stores, wholesale shops, and retail businesses. It monitors stock levels, forecasts demand using Machine Learning, auto-generates purchase orders, creates PDF documents, and emails them to suppliers.
+A full-stack intelligent inventory automation system for supermarkets, medical stores, wholesale shops, and retail businesses. It monitors stock levels, forecasts demand using Machine Learning, predicts stockout risks, auto-generates purchase orders, creates PDF documents, scans barcodes, and emails purchase orders to suppliers.
 
 ---
 
@@ -20,19 +20,20 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 |---------|--------|
 | Inventory Management (CRUD) | ✅ Done |
 | Real-time Low-Stock Detection | ✅ Done |
-| AI Demand Forecasting (RandomForest) | ✅ Done |
-| AI Stockout Predictor (Classification) | ✅ Done |
-| AI Metrics Dashboard UI | ✅ Done |
+| AI Demand Forecasting (RandomForestRegressor) | ✅ Done |
+| AI Stockout Predictor (RandomForestClassifier) | ✅ Done |
+| AI Core Visualizer & Metrics Dashboard UI | ✅ Done |
+| Barcode / QR Code Scanner | ✅ Done |
 | Auto Purchase Order Generation | ✅ Done |
 | PDF Purchase Order Export (ReportLab) | ✅ Done |
 | Supplier Management | ✅ Done |
 | Email Automation (Gmail SMTP) | ✅ Done |
+| SMS / WhatsApp Supplier Alerts (Mock) | ✅ Done |
 | Sales Analytics Dashboard | ✅ Done |
 | Notification System (in-app alerts) | ✅ Done |
 | Authentication System (JWT + Login) | ✅ Done |
-| SMS / WhatsApp Supplier Alerts | ✅ Done |
-| Settings Page | ✅ Done |
-| Analytics Charts | ✅ Done |
+| Store Settings Page | ✅ Done |
+| Analytics & Category Breakdown Charts | ✅ Done |
 | **n8n Workflow Automation** | ✅ Done |
 | Nightly AI Order Generation (n8n) | ✅ Done |
 | Low-Stock Alert Emails (n8n) | ✅ Done |
@@ -48,20 +49,22 @@ A full-stack intelligent inventory automation system for supermarkets, medical s
 - **Chart.js** / react-chartjs-2 (Line, Bar, Doughnut)
 - **Lucide React** icons
 - **React Router v7**
+- **HTML5 Canvas / MediaDevices** (Barcode / QR scanning integration)
 
 ### Backend
 - **FastAPI** (Python)
 - **SQLAlchemy** ORM
 - **SQLite** (default) → swappable to **MySQL** in one line
-- **Pydantic v2** for validation
+- **Pydantic v2** for data validation
+- **PyJWT + Passlib / Bcrypt** for authentication
 - **Uvicorn** ASGI server
 
 ### AI & Machine Learning
 - **scikit-learn** — Machine learning models and evaluation metrics
-  - **Demand Forecasting**: `RandomForestRegressor` with temporal features
+  - **Demand Forecasting**: `RandomForestRegressor` with temporal features & trend index
   - **Stockout Prediction**: `RandomForestClassifier` for binary stockout classification
 - **Pandas** + **NumPy** — Data processing and feature engineering
-- Real-time model evaluation metrics (R², MAE, RMSE, Accuracy, F1, ROC-AUC)
+- Real-time model evaluation metrics (R², MAE, RMSE for Regression; Accuracy, F1, Recall, ROC-AUC for Classification) exposed via `/api/dashboard/ai-metrics`
 
 ### Automation & Notifications
 - **ReportLab** — Professional PDF purchase order generation
@@ -79,50 +82,58 @@ AI-Auto-Order-Generator/
 ├── frontend/                    # React + Vite app
 │   └── src/
 │       ├── api/
-│       │   └── client.ts        # Typed API client (all endpoints)
+│       │   └── client.ts        # Typed API client (all REST endpoints)
 │       ├── components/
-│       │   ├── Header.tsx       # Notifications + profile dropdown
-│       │   └── Sidebar.tsx      # Nav with active states + logout
+│       │   ├── AICoreVisualizer.tsx # Interactive AI metrics & model visualizer
+│       │   ├── BarcodeScanner.tsx   # Live camera barcode scanner modal
+│       │   ├── CyberBackground.tsx  # Dynamic UI background effect
+│       │   ├── Header.tsx       # Notifications + profile dropdown + search
+│       │   └── Sidebar.tsx      # Navigation menu + logout modal trigger
 │       ├── layouts/
-│       │   └── AppLayout.tsx    # Shell + logout confirmation modal
+│       │   └── AppLayout.tsx    # Application shell + authentication context
 │       └── pages/
-│           ├── Dashboard.tsx    # Live KPIs + sales chart
-│           ├── Inventory.tsx    # Live table + search + add product
-│           ├── Orders.tsx       # PO list + AI generate + PDF + email
-│           ├── Analytics.tsx    # Charts: sales, categories, stock levels
-│           └── Settings.tsx     # Store profile, SMTP, AI config, etc.
+│           ├── Analytics.tsx    # Charts: sales revenue, categories, stock distribution
+│           ├── Dashboard.tsx    # Live KPIs + sales chart + stockout alerts
+│           ├── Inventory.tsx    # Live table + search + add/edit product + barcode scanner
+│           ├── Login.tsx        # Authentication login page (JWT)
+│           ├── Orders.tsx       # PO list + AI generator + PDF export + Email dispatch
+│           └── Settings.tsx     # Store profile, SMTP settings, AI parameters
 │
-├── backend/                     # FastAPI app
-│   ├── main.py                  # App entry point + CORS
-│   ├── database.py              # SQLAlchemy engine (SQLite/MySQL)
-│   ├── models.py                # ORM: Supplier, Product, SalesRecord, PO, POItem
-│   ├── schemas.py               # Pydantic request/response schemas
-│   ├── crud.py                  # All DB operations
-│   ├── seed_data.py             # Demo data seeder
-│   ├── requirements.txt
-│   ├── .env.example             # Email credential template
+├── backend/                     # FastAPI backend application
+│   ├── main.py                  # App entry point, middleware, CORS & route registration
+│   ├── auth.py                  # Password hashing (bcrypt) + JWT token generation & verification
+│   ├── database.py              # SQLAlchemy engine & session manager (SQLite/MySQL)
+│   ├── models.py                # ORM models: User, Supplier, Product, SalesRecord, PO, POItem
+│   ├── schemas.py               # Pydantic request/response validation schemas
+│   ├── crud.py                  # Database CRUD and aggregation logic
+│   ├── seed_data.py             # Demo dataset seeder + default admin user creation
+│   ├── Dockerfile               # Containerization manifest for FastAPI service
+│   ├── requirements.txt         # Python dependencies
+│   ├── .env.example             # Environment variable template
 │   └── routers/
-│       ├── dashboard.py         # /api/dashboard/stats, /sales-chart
-│       ├── inventory.py         # /api/inventory (CRUD + search + filter)
-│       ├── orders.py            # /api/orders (list, create, AI, PDF, email)
-│       └── suppliers.py         # /api/suppliers (CRUD)
+│       ├── auth.py              # /api/auth (Login, Token generation, Me)
+│       ├── dashboard.py         # /api/dashboard (stats, sales-chart, ai-metrics)
+│       ├── inventory.py         # /api/inventory (CRUD, low-stock, search, filter)
+│       ├── orders.py            # /api/orders (list, create, AI-generate, PDF, send-email)
+│       └── suppliers.py         # /api/suppliers (CRUD operations)
 │
-├── ai/                          # AI & automation modules
-│   ├── demand_forecaster.py     # RandomForest ML demand prediction
-│   ├── stockout_classifier.py   # RandomForest stockout classification
-│   ├── po_generator.py          # Orchestrates forecast → PO creation
-│   ├── pdf_generator.py         # ReportLab PDF generation
-│   └── email_sender.py          # Gmail SMTP email sending
+├── ai/                          # AI & automation engine
+│   ├── demand_forecaster.py     # RandomForestRegressor demand prediction & regression evaluation
+│   ├── stockout_classifier.py   # RandomForestClassifier stockout prediction & classification evaluation
+│   ├── po_generator.py          # Orchestrates forecast → grouped purchase order generation
+│   ├── pdf_generator.py         # ReportLab PDF invoice generation
+│   ├── email_sender.py          # Gmail SMTP email delivery with PDF attachment
+│   └── sms_sender.py            # Mock SMS/WhatsApp notification dispatcher
 │
-├── n8n/                         # n8n workflow automation
-│   ├── docker-compose.yml       # Runs n8n in Docker
-│   ├── .env.example             # Gmail + manager email config
-│   ├── README.md                # n8n setup guide
+├── n8n/                         # n8n workflow automation engine
+│   ├── docker-compose.yml       # Docker Compose setup for n8n container
+│   ├── .env.example             # n8n environment configuration
+│   ├── README.md                # n8n workflow setup and usage guide
 │   └── workflows/
-│       ├── 1_nightly_po_generator.json   # Nightly AI order generation
-│       ├── 2_low_stock_monitor.json      # 4-hour stock check + alert
-│       ├── 3_auto_send_po_email.json     # Webhook: auto-email supplier
-│       └── 4_daily_report.json           # Morning KPI report
+│       ├── 1_nightly_po_generator.json   # Nightly AI purchase order generator (10 PM)
+│       ├── 2_low_stock_monitor.json      # 4-hour stock monitor & alert system
+│       ├── 3_auto_send_po_email.json     # Webhook: auto-email PO to supplier
+│       └── 4_daily_report.json           # Daily morning KPI summary report (8 AM)
 │
 ├── database/
 │   └── schema.sql               # MySQL reference schema
@@ -137,7 +148,7 @@ AI-Auto-Order-Generator/
 ### Prerequisites
 - Python 3.10+
 - Node.js 18+
-- Docker Desktop (for n8n, optional)
+- Docker Desktop (optional, for n8n workflow automation)
 
 ### 1. Clone the Repository
 ```bash
@@ -149,7 +160,7 @@ cd AI-Auto-Order-Generator
 ```bash
 cd backend
 pip install -r requirements.txt
-python seed_data.py         # Seeds demo data + admin user (run once)
+python seed_data.py         # Seeds demo data + default admin account (admin / admin)
 uvicorn main:app --reload --port 8000
 ```
 
@@ -163,14 +174,14 @@ npm run dev
 ### 4. n8n Setup (Optional — for workflow automation)
 ```bash
 cd n8n
-cp .env.example .env          # Add your Gmail + manager email
+cp .env.example .env          # Set your email credentials
 docker-compose up -d          # Starts n8n at http://localhost:5678
 ```
-Then import workflows from `n8n/workflows/` via the n8n UI. See `n8n/README.md` for details.
+Then import workflows from `n8n/workflows/` via the n8n UI. See `n8n/README.md` for full instructions.
 
 Open **http://localhost:5173** in your browser.
 
-**Default Login:**
+**Default Admin Credentials:**
 - Username: `admin`
 - Password: `admin`
 
@@ -180,50 +191,55 @@ Open **http://localhost:5173** in your browser.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/dashboard/stats` | KPI summary cards |
-| GET | `/api/dashboard/sales-chart` | Monthly sales chart data |
-| GET | `/api/dashboard/ai-metrics` | Real-time AI model performance metrics |
-| GET | `/api/inventory` | List products (search, filter, paginate) |
-| POST | `/api/inventory` | Add new product |
-| PUT | `/api/inventory/{id}` | Update product |
-| DELETE | `/api/inventory/{id}` | Remove product |
-| GET | `/api/inventory/low-stock` | Items below reorder level |
+| POST | `/api/auth/login` | Authenticate user and return JWT access token |
+| GET | `/api/dashboard/stats` | Return KPI summary statistics |
+| GET | `/api/dashboard/sales-chart` | Return monthly sales aggregated chart data |
+| GET | `/api/dashboard/ai-metrics` | Return live AI model evaluation metrics (Regression & Classification) |
+| GET | `/api/inventory` | List products with search, filtering, and pagination |
+| POST | `/api/inventory` | Create a new product entry |
+| PUT | `/api/inventory/{id}` | Update an existing product |
+| DELETE | `/api/inventory/{id}` | Remove a product |
+| GET | `/api/inventory/low-stock` | Retrieve products below reorder threshold |
 | GET | `/api/orders` | List all purchase orders |
-| POST | `/api/orders` | Create manual PO |
-| POST | `/api/orders/generate-ai` | AI-generate POs for all low-stock items |
-| GET | `/api/orders/{id}/pdf` | Download PO as PDF |
-| POST | `/api/orders/{id}/send-email` | Email + SMS PO to supplier |
-| PUT | `/api/orders/{id}/status` | Update PO status |
-| GET | `/api/suppliers` | List suppliers |
-| POST | `/api/suppliers` | Add supplier |
-| POST | `/api/auth/login` | Login and get JWT token |
+| GET | `/api/orders/{id}` | Get purchase order details by ID |
+| POST | `/api/orders` | Create a manual purchase order |
+| POST | `/api/orders/generate-ai` | Auto-generate purchase orders using AI demand forecasting |
+| GET | `/api/orders/{id}/pdf` | Download purchase order as formatted PDF |
+| POST | `/api/orders/{id}/send-email` | Dispatch purchase order PDF via Email & SMS to supplier |
+| PUT | `/api/orders/{id}/status` | Update purchase order workflow status |
+| GET | `/api/suppliers` | List all suppliers |
+| POST | `/api/suppliers` | Add a new supplier |
 
-Full interactive docs: **http://localhost:8000/docs**
-
----
-
-## AI Demand Forecasting — How It Works
-
-1. **Fetches** last 90 days of `SalesRecord` data per product
-2. **Extracts** temporal features: day-of-week, day-of-month, month, trend index
-3. **Trains** a `RandomForestRegressor` model on daily sales totals
-4. **Predicts** demand for the next 30 days
-5. **Adds** a 20% safety buffer
-6. **Falls back** to a 30-day moving average if < 7 data points
-7. **Groups** items by supplier, creates one PO per supplier
-
-*Note: The system also includes a `RandomForestClassifier` that trains on historical data to predict the binary probability of a stockout occurring based on current stock vs. expected demand.*
+Full interactive API documentation is available at: **http://localhost:8000/docs**
 
 ---
 
-## Email Setup (Optional)
+## AI Machine Learning Pipeline — How It Works
 
-The system works fully without email. To enable it:
+### 1. AI Demand Forecasting (`RandomForestRegressor`)
+1. **Fetches** historical sales records (up to 90 days) per product from `SalesRecord`.
+2. **Extracts** temporal features: day-of-week, day-of-month, month, trend index, and weekend flag.
+3. **Scales** features using `StandardScaler` and trains a `RandomForestRegressor` model (`n_estimators=35`, `max_depth=8`).
+4. **Predicts** daily sales for the next 30 days.
+5. **Applies Safety Buffer**: Adds a 20% safety buffer (`predicted_demand * 1.20`) to prevent out-of-stock events.
+6. **Fallback Strategy**: Uses a 30-day moving average if fewer than 7 sales records exist, or `reorder_level * 1.5` for minimal data.
+7. **Supplier Grouping**: Groups low-stock items by supplier to generate one consolidated Purchase Order per supplier.
 
-1. Enable 2-Step Verification on your Google Account
+### 2. Stockout Classification (`RandomForestClassifier`)
+1. **Feature Matrix**: Evaluates current stock, reorder level, unit price, and past 30-day sales volume.
+2. **Target Label**: Binary classification (`1` if expected 30-day demand exceeds current stock, else `0`).
+3. **Model Training**: Trains a `RandomForestClassifier` to identify high-risk stockout items.
+4. **Metrics**: Evaluates Accuracy, F1 Score, Recall, and ROC-AUC in real-time.
+
+---
+
+## Email & SMS Setup (Optional)
+
+To enable email dispatch of purchase orders:
+1. Enable 2-Step Verification on your Google Account.
 2. Generate an App Password at https://myaccount.google.com/apppasswords
 3. Copy `backend/.env.example` → `backend/.env`
-4. Fill in your credentials:
+4. Configure your credentials:
 
 ```env
 GMAIL_USER=your@gmail.com
@@ -234,7 +250,7 @@ GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
 
 ## Database Migration (SQLite → MySQL)
 
-Change one line in `backend/database.py`:
+To use MySQL in production, update `backend/database.py`:
 
 ```python
 # SQLite (default):
@@ -244,7 +260,7 @@ DATABASE_URL = "sqlite:///./ai_auto_order.db"
 DATABASE_URL = "mysql+pymysql://user:password@localhost/ai_auto_order"
 ```
 
-Then run `database/schema.sql` on your MySQL server.
+Run `database/schema.sql` on your MySQL server to set up tables.
 
 ---
 
@@ -254,62 +270,48 @@ Then run `database/schema.sql` on your MySQL server.
 Sales History (90 days)
         │
         ▼
-AI Demand Forecasting (scikit-learn LinearRegression)
+AI Engine (RandomForestRegressor & RandomForestClassifier)
         │
         ▼
-Low Stock Detection (stock < reorder_level)
+Low Stock & Risk Detection (stock < reorder_level OR stockout risk == 1)
         │
         ▼
-Reorder Quantity = Predicted Demand × 1.20 (safety buffer)
+Reorder Qty Calculation = Predicted 30-Day Demand × 1.20 (safety buffer)
         │
         ▼
-Group Items by Supplier → Create Purchase Orders (DB)
+Group Items by Supplier → Auto-Generate Purchase Orders (DB)
         │
         ▼
-Generate PDF (ReportLab) → Download or Email to Supplier
+Generate PDF Invoice (ReportLab) → Stream Download or Email PDF to Supplier
         │
         ▼
-Update Status: Generated → Sent via Email → Confirmed → Received
+Update Order Status: Generated → Sent via Email → Confirmed → Received
 ```
 
 ---
 
 ## n8n Workflow Automation
 
-n8n is a visual, self-hosted automation tool. It connects to the FastAPI backend via REST API to schedule tasks without writing code.
+n8n is a visual, self-hosted automation engine connected to the FastAPI backend via REST APIs.
 
-| Workflow | Schedule | What Happens |
-|----------|----------|-------------|
-| Nightly PO Generator | 10 PM daily | Calls `/api/orders/generate-ai`, emails manager a summary |
-| Low Stock Monitor | Every 4 hours | Polls `/api/inventory/low-stock`, sends HTML alert email |
-| Auto Send PO Email | Webhook trigger | Receives PO data, auto-emails supplier, updates status |
-| Daily Report | 8 AM daily | Fetches stats + orders, sends morning KPI report |
-
-### n8n Architecture
-```
-┌──────────────────────────── n8n (port 5678) ─────────────────────────────┐
-│                                                                           │
-│  [Nightly 10PM] ──┐                                                       │
-│  [Every 4 hrs]  ──┼──► HTTP Request Node ──► FastAPI Backend :8000        │
-│  [Every 8AM]    ──┘                                                       │
-│  [Webhook]      ─────► Condition Check ──► Email / Status Update          │
-└───────────────────────────────────────────────────────────────────────────┘
-```
-
-**Quick start:** `cd n8n && docker-compose up -d` → open http://localhost:5678
+| Workflow | Schedule / Trigger | Action |
+|----------|-------------------|--------|
+| Nightly PO Generator | 10 PM daily | Invokes `/api/orders/generate-ai` and emails a summary report to manager |
+| Low Stock Monitor | Every 4 hours | Scans `/api/inventory/low-stock` and dispatches HTML alert emails |
+| Auto Send PO Email | Webhook trigger | Listens for PO generation and emails PDF attachment to supplier |
+| Daily Report | 8 AM daily | Aggregates daily KPIs and order statistics into morning digest |
 
 ---
 
 ## Future Enhancements
 
-- Barcode / QR code scanning
 - Computer vision for shelf stock detection
-- Mobile application
-- Multi-store inventory management
-- Voice-based inventory assistant
+- Native mobile application (iOS / Android)
+- Multi-warehouse inventory synchronization
+- Voice-based AI inventory assistant
 
 ---
 
 ## License
 
-Developed for academic and educational purposes.
+Developed for academic, educational, and commercial automation purposes.
