@@ -39,17 +39,18 @@ app = FastAPI(
 @app.on_event("startup")
 async def startup():
     # Initialize cache using in-memory backend for simplicity
-    # Swap to RedisBackend for distributed production deployment
     FastAPICache.init(InMemoryBackend(), prefix="fastapi-cache")
+    # Auto-seed admin user and demo data if database is empty
+    try:
+        import seed_data
+        seed_data.seed()
+    except Exception as e:
+        print(f"[WARNING] Auto-seed failed: {e}")
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",   # Vite dev server
-        "http://localhost:3000",   # Alternative
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
