@@ -2,39 +2,54 @@
 
 @theme {
   --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --color-primary-50: #eef2ff;
-  --color-primary-100: #e0e7ff;
-  --color-primary-200: #c7d2fe;
-  --color-primary-300: #a5b4fc;
-  --color-primary-400: #818cf8;
-  --color-primary-500: #6366f1;
-  --color-primary-600: #4f46e5;
-  --color-primary-700: #4338ca;
-  --color-primary-800: #3730a3;
-  --color-primary-900: #312e81;
-  --color-dark-bg: #09090b;
-  --color-dark-card: #18181b;
-  --color-dark-text: #fafafa;
-  --color-dark-muted: #a1a1aa;
+  --color-teal-dark: #2b6777;
+  --color-teal-light: #c8d8e4;
+  --color-teal-accent: #52ab98;
+  --color-teal-bg: #f2f2f2;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-primary-500/30 selection:text-primary-900;
+    @apply bg-[#f2f2f2] text-slate-800 font-sans antialiased selection:bg-[#52ab98]/30 selection:text-[#2b6777] overflow-x-hidden;
+    background-image: 
+      radial-gradient(at 50% 0%, rgba(43, 103, 119, 0.05) 0px, transparent 60%),
+      radial-gradient(at 100% 100%, rgba(82, 171, 152, 0.05) 0px, transparent 60%);
+    background-attachment: fixed;
   }
 }
 
 @layer utilities {
-  .glass {
-    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)];
-  }
-  .glass-dark {
-    @apply bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)];
-  }
   .glass-card {
-    @apply bg-white/60 backdrop-blur-lg border border-white/50 shadow-[0_4px_24px_rgb(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:bg-white/80 transition-all duration-300;
+    @apply bg-white/95 backdrop-blur-xl border border-[#c8d8e4]/70 shadow-[0_4px_20px_rgba(43,103,119,0.05)] hover:border-[#2b6777]/30 hover:shadow-[0_8px_30px_rgba(43,103,119,0.1)] transition-all duration-300;
   }
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-indigo-500;
+  .glass-panel {
+    @apply bg-white border border-[#c8d8e4]/80 shadow-[0_10px_30px_rgba(43,103,119,0.06)];
   }
+  
+  .card-3d {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-3d:hover {
+    transform: translateY(-3px);
+  }
+
+  .text-gradient-teal {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#2b6777] via-[#3a7d8e] to-[#52ab98];
+  }
+}
+
+/* Refined Light Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f2f2f2;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8d8e4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2b6777;
 }

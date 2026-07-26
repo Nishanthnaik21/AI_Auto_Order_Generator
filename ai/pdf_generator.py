@@ -128,8 +128,8 @@ def generate_po_pdf(po: "PurchaseOrder") -> bytes:
             product_name,
             category,
             str(item.quantity),
-            f"${item.unit_price:,.2f}",
-            f"${subtotal:,.2f}",
+            f"₹{item.unit_price:,.2f}",
+            f"₹{subtotal:,.2f}",
         ])
 
     items_table = Table(
@@ -167,7 +167,7 @@ def generate_po_pdf(po: "PurchaseOrder") -> bytes:
 
     # ── Total ────────────────────────────────────────────────────────────────
     total_data = [
-        ["", "", "", "", "TOTAL AMOUNT:", f"${po.total_amount:,.2f}"],
+        ["", "", "", "", "TOTAL AMOUNT:", f"₹{po.total_amount:,.2f}"],
     ]
     total_table = Table(
         total_data,

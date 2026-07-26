@@ -89,7 +89,7 @@ def evaluate_classifier(db: Session) -> dict:
     X_train_scaled = scaler.fit_transform(X_train)
     X_test_scaled = scaler.transform(X_test)
     
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
+    model = RandomForestClassifier(n_estimators=35, max_depth=8, random_state=42, n_jobs=-1)
     model.fit(X_train_scaled, y_train)
     
     preds = model.predict(X_test_scaled)

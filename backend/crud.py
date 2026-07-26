@@ -4,8 +4,8 @@ CRUD operations — all database read/write logic lives here.
 
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
-from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy import func, or_
 
 import models
 import schemas
@@ -63,7 +63,7 @@ def _make_product_code(db: Session, name: str) -> str:
 def get_products(db: Session, skip: int = 0, limit: int = 100,
                  search: Optional[str] = None,
                  category: Optional[str] = None) -> List[models.Product]:
-    q = db.query(models.Product)
+    q = db.query(models.Product).options(joinedload(models.Product.supplier))
     if search:
         q = q.filter(models.Product.name.ilike(f"%{search}%"))
     if category:
@@ -82,13 +82,14 @@ def count_products(db: Session, search: Optional[str] = None,
 
 
 def get_product(db: Session, product_id: int) -> Optional[models.Product]:
-    return db.query(models.Product).filter(models.Product.id == product_id).first()
+    return db.query(models.Product).options(joinedload(models.Product.supplier)).filter(models.Product.id == product_id).first()
 
 
 def get_low_stock_products(db: Session) -> List[models.Product]:
     """Return products where stock < reorder_level."""
     return (
         db.query(models.Product)
+        .options(joinedload(models.Product.supplier))
         .filter(models.Product.stock < models.Product.reorder_level)
         .order_by(models.Product.stock.asc())
         .all()
@@ -193,6 +194,10 @@ def get_purchase_orders(db: Session, skip: int = 0,
                         limit: int = 50) -> List[models.PurchaseOrder]:
     return (
         db.query(models.PurchaseOrder)
+        .options(
+            joinedload(models.PurchaseOrder.supplier),
+            selectinload(models.PurchaseOrder.items).joinedload(models.POItem.product),
+        )
         .order_by(models.PurchaseOrder.created_at.desc())
         .offset(skip)
         .limit(limit)
@@ -201,7 +206,15 @@ def get_purchase_orders(db: Session, skip: int = 0,
 
 
 def get_purchase_order(db: Session, po_id: int) -> Optional[models.PurchaseOrder]:
-    return db.query(models.PurchaseOrder).filter(models.PurchaseOrder.id == po_id).first()
+    return (
+        db.query(models.PurchaseOrder)
+        .options(
+            joinedload(models.PurchaseOrder.supplier),
+            selectinload(models.PurchaseOrder.items).joinedload(models.POItem.product),
+        )
+        .filter(models.PurchaseOrder.id == po_id)
+        .first()
+    )
 
 
 def create_purchase_order(db: Session, po_data: schemas.PurchaseOrderCreate,
@@ -245,25 +258,28 @@ def update_po_status(db: Session, po_id: int, status: str) -> Optional[models.Pu
 # ─── Dashboard Stats ──────────────────────────────────────────────────────────
 
 def get_dashboard_stats(db: Session) -> dict:
-    total_products = db.query(func.count(models.Product.id)).scalar()
-    all_products = db.query(models.Product).all()
-    low_stock_count = sum(1 for p in all_products if p.status in ("Low Stock", "Critical", "Out of Stock"))
-    critical_count = sum(1 for p in all_products if p.status in ("Critical", "Out of Stock"))
+    total_products = db.query(func.count(models.Product.id)).scalar() or 0
+    low_stock_count = db.query(func.count(models.Product.id)).filter(
+        models.Product.stock < models.Product.reorder_level
+    ).scalar() or 0
+    critical_count = db.query(func.count(models.Product.id)).filter(
+        or_(models.Product.stock == 0, models.Product.stock < models.Product.reorder_level * 0.25)
+    ).scalar() or 0
     pending_orders = db.query(func.count(models.PurchaseOrder.id)).filter(
         models.PurchaseOrder.status.in_(["Generated", "Sent via Email"])
-    ).scalar()
+    ).scalar() or 0
     total_order_value = db.query(func.sum(models.PurchaseOrder.total_amount)).scalar() or 0.0
     one_week_ago = datetime.now(timezone.utc) - timedelta(days=7)
     ai_this_week = db.query(func.count(models.PurchaseOrder.id)).filter(
         models.PurchaseOrder.is_ai_generated == True,
         models.PurchaseOrder.created_at >= one_week_ago,
-    ).scalar()
+    ).scalar() or 0
 
     return {
-        "total_products": total_products or 0,
+        "total_products": total_products,
         "low_stock_count": low_stock_count,
         "critical_count": critical_count,
-        "pending_orders": pending_orders or 0,
+        "pending_orders": pending_orders,
         "total_order_value": round(float(total_order_value), 2),
-        "ai_generated_this_week": ai_this_week or 0,
+        "ai_generated_this_week": ai_this_week,
     }

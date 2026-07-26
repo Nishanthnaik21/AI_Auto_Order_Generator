@@ -30,7 +30,7 @@ def send_po_sms(po: "PurchaseOrder") -> None:
 
     message = (
         f"Hello {supplier.name}, this is AI Auto Order Generator. "
-        f"We have generated Purchase Order {po.po_number} for a total of ${po.total_amount:,.2f}. "
+        f"We have generated Purchase Order {po.po_number} for a total of ₹{po.total_amount:,.2f}. "
         f"Please check your email for the detailed PDF."
     )
     

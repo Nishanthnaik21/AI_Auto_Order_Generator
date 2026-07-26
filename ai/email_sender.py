@@ -80,7 +80,7 @@ def send_po_email(po: "PurchaseOrder", pdf_bytes: bytes) -> None:
                         <tr>
                             <td style="color: #64748b; font-size: 13px; padding-top: 8px;">Total Amount</td>
                             <td style="text-align: right; padding-top: 8px; font-weight: bold; color: #2563EB;">
-                                ${po.total_amount:,.2f}
+                                ₹{po.total_amount:,.2f}
                             </td>
                         </tr>
                     </table>

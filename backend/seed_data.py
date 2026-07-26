@@ -53,22 +53,22 @@ def seed():
         # ── Products ──────────────────────────────────────────────────────────────
         products_data = [
             # Critical / Low Stock items
-            {"name": "Paracetamol 500mg",         "category": "Medicine",     "stock": 15,  "reorder_level": 50,  "unit_price": 0.80,  "supplier_idx": 0},
-            {"name": "Surgical Masks (Box of 50)", "category": "Supplies",    "stock": 5,   "reorder_level": 20,  "unit_price": 12.50, "supplier_idx": 1},
-            {"name": "Hand Sanitizer 500ml",       "category": "Hygiene",     "stock": 12,  "reorder_level": 40,  "unit_price": 3.50,  "supplier_idx": 2},
-            {"name": "Vitamin C 1000mg",           "category": "Supplements", "stock": 8,   "reorder_level": 30,  "unit_price": 1.20,  "supplier_idx": 0},
-            {"name": "Ibuprofen 400mg",            "category": "Medicine",    "stock": 18,  "reorder_level": 60,  "unit_price": 0.95,  "supplier_idx": 3},
-            {"name": "Insulin (Vial 10ml)",        "category": "Medicine",    "stock": 3,   "reorder_level": 15,  "unit_price": 45.00, "supplier_idx": 0},
+            {"name": "Paracetamol 500mg",         "category": "Medicine",     "stock": 15,  "reorder_level": 50,  "unit_price": 25.00,   "supplier_idx": 0},
+            {"name": "Surgical Masks (Box of 50)", "category": "Supplies",    "stock": 5,   "reorder_level": 20,  "unit_price": 250.00,  "supplier_idx": 1},
+            {"name": "Hand Sanitizer 500ml",       "category": "Hygiene",     "stock": 12,  "reorder_level": 40,  "unit_price": 150.00,  "supplier_idx": 2},
+            {"name": "Vitamin C 1000mg",           "category": "Supplements", "stock": 8,   "reorder_level": 30,  "unit_price": 120.00,  "supplier_idx": 0},
+            {"name": "Ibuprofen 400mg",            "category": "Medicine",    "stock": 18,  "reorder_level": 60,  "unit_price": 35.00,   "supplier_idx": 3},
+            {"name": "Insulin (Vial 10ml)",        "category": "Medicine",    "stock": 3,   "reorder_level": 15,  "unit_price": 1500.00, "supplier_idx": 0},
             # In Stock items
-            {"name": "Amoxicillin 250mg",          "category": "Medicine",    "stock": 120, "reorder_level": 40,  "unit_price": 1.10,  "supplier_idx": 3},
-            {"name": "Band-Aid (Pack of 100)",     "category": "Supplies",    "stock": 85,  "reorder_level": 30,  "unit_price": 4.20,  "supplier_idx": 1},
-            {"name": "Thermometer (Digital)",      "category": "Equipment",   "stock": 45,  "reorder_level": 15,  "unit_price": 18.00, "supplier_idx": 4},
-            {"name": "Blood Pressure Monitor",     "category": "Equipment",   "stock": 22,  "reorder_level": 8,   "unit_price": 65.00, "supplier_idx": 4},
-            {"name": "Zinc Tablets 50mg",          "category": "Supplements", "stock": 200, "reorder_level": 60,  "unit_price": 0.75,  "supplier_idx": 0},
-            {"name": "Antiseptic Solution 500ml",  "category": "Hygiene",     "stock": 60,  "reorder_level": 20,  "unit_price": 5.80,  "supplier_idx": 2},
-            {"name": "Disposable Gloves (100pk)",  "category": "Supplies",    "stock": 35,  "reorder_level": 25,  "unit_price": 8.50,  "supplier_idx": 1},
-            {"name": "Omega-3 Fish Oil",           "category": "Supplements", "stock": 88,  "reorder_level": 30,  "unit_price": 2.40,  "supplier_idx": 3},
-            {"name": "Cough Syrup 100ml",          "category": "Medicine",    "stock": 40,  "reorder_level": 25,  "unit_price": 3.20,  "supplier_idx": 0},
+            {"name": "Amoxicillin 250mg",          "category": "Medicine",    "stock": 120, "reorder_level": 40,  "unit_price": 110.00,  "supplier_idx": 3},
+            {"name": "Band-Aid (Pack of 100)",     "category": "Supplies",    "stock": 85,  "reorder_level": 30,  "unit_price": 95.00,   "supplier_idx": 1},
+            {"name": "Thermometer (Digital)",      "category": "Equipment",   "stock": 45,  "reorder_level": 15,  "unit_price": 450.00,  "supplier_idx": 4},
+            {"name": "Blood Pressure Monitor",     "category": "Equipment",   "stock": 22,  "reorder_level": 8,   "unit_price": 1850.00, "supplier_idx": 4},
+            {"name": "Zinc Tablets 50mg",          "category": "Supplements", "stock": 200, "reorder_level": 60,  "unit_price": 45.00,   "supplier_idx": 0},
+            {"name": "Antiseptic Solution 500ml",  "category": "Hygiene",     "stock": 60,  "reorder_level": 20,  "unit_price": 180.00,  "supplier_idx": 2},
+            {"name": "Disposable Gloves (100pk)",  "category": "Supplies",    "stock": 35,  "reorder_level": 25,  "unit_price": 350.00,  "supplier_idx": 1},
+            {"name": "Omega-3 Fish Oil",           "category": "Supplements", "stock": 88,  "reorder_level": 30,  "unit_price": 240.00,  "supplier_idx": 3},
+            {"name": "Cough Syrup 100ml",          "category": "Medicine",    "stock": 40,  "reorder_level": 25,  "unit_price": 125.00,  "supplier_idx": 0},
         ]
 
         products = []

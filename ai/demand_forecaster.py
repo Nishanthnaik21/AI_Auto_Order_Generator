@@ -90,7 +90,7 @@ def forecast_product(
         scaler = StandardScaler()
         X_scaled = scaler.fit_transform(X)
 
-        model = RandomForestRegressor(n_estimators=100, random_state=42)
+        model = RandomForestRegressor(n_estimators=35, max_depth=8, random_state=42, n_jobs=-1)
         model.fit(X_scaled, y)
 
         # Predict next FORECAST_DAYS days
@@ -174,7 +174,7 @@ def evaluate_forecaster(db: Session) -> dict:
             X_train_scaled = scaler.fit_transform(X_train)
             X_test_scaled = scaler.transform(X_test)
             
-            model = RandomForestRegressor(n_estimators=100, random_state=42)
+            model = RandomForestRegressor(n_estimators=35, max_depth=8, random_state=42, n_jobs=-1)
             model.fit(X_train_scaled, y_train)
             
             preds = model.predict(X_test_scaled)

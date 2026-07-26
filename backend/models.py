@@ -41,11 +41,11 @@ class Product(Base):
     id = Column(Integer, primary_key=True, index=True)
     product_code = Column(String(50), unique=True, index=True)
     name = Column(String(255), nullable=False)
-    category = Column(String(100), nullable=False)
-    stock = Column(Integer, nullable=False, default=0)
-    reorder_level = Column(Integer, nullable=False, default=10)
+    category = Column(String(100), nullable=False, index=True)
+    stock = Column(Integer, nullable=False, default=0, index=True)
+    reorder_level = Column(Integer, nullable=False, default=10, index=True)
     unit_price = Column(Float, nullable=False, default=0.0)
-    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=True)
+    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=True, index=True)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc),
                         onupdate=lambda: datetime.now(timezone.utc))
 
@@ -68,9 +68,9 @@ class SalesRecord(Base):
     __tablename__ = "sales_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=False, index=True)
     quantity_sold = Column(Integer, nullable=False)
-    sale_date = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    sale_date = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True)
 
     product = relationship("Product", back_populates="sales_records")
 
@@ -80,13 +80,13 @@ class PurchaseOrder(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     po_number = Column(String(50), unique=True, index=True)
-    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=False)
-    status = Column(String(50), nullable=False, default="Generated")
+    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=False, index=True)
+    status = Column(String(50), nullable=False, default="Generated", index=True)
     # Status flow: Generated → Sent via Email → Confirmed → Received / Cancelled
     total_amount = Column(Float, nullable=False, default=0.0)
-    is_ai_generated = Column(Boolean, default=False)
+    is_ai_generated = Column(Boolean, default=False, index=True)
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
 
     supplier = relationship("Supplier", back_populates="purchase_orders")
     items = relationship("POItem", back_populates="purchase_order", cascade="all, delete-orphan")

@@ -5,9 +5,11 @@ Inventory router — manage products and stock levels.
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import func, or_
 from auth import get_current_user
 
 import crud
+import models
 import schemas
 from database import get_db
 
@@ -42,16 +44,20 @@ def low_stock_items(db: Session = Depends(get_db)):
 @router.get("/stats")
 def inventory_stats(db: Session = Depends(get_db)):
     """Quick stat counts for badges."""
-    all_products = crud.get_products(db, limit=10000)
-    total = len(all_products)
-    low_stock = sum(1 for p in all_products if p.status in ("Low Stock", "Critical", "Out of Stock"))
-    critical = sum(1 for p in all_products if p.status in ("Critical", "Out of Stock"))
-    categories = list({p.category for p in all_products})
+    total = db.query(func.count(models.Product.id)).scalar() or 0
+    low_stock = db.query(func.count(models.Product.id)).filter(
+        models.Product.stock < models.Product.reorder_level
+    ).scalar() or 0
+    critical = db.query(func.count(models.Product.id)).filter(
+        or_(models.Product.stock == 0, models.Product.stock < models.Product.reorder_level * 0.25)
+    ).scalar() or 0
+    cat_rows = db.query(models.Product.category).distinct().all()
+    categories = sorted([r[0] for r in cat_rows if r[0]])
     return {
         "total": total,
         "low_stock": low_stock,
         "critical": critical,
-        "categories": sorted(categories),
+        "categories": categories,
     }
 
 

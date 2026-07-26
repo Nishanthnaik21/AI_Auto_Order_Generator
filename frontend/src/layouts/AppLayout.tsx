@@ -2,38 +2,47 @@ import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
-import { LogOut } from 'lucide-react';
+import CyberBackground from '../components/CyberBackground';
+import { LogOut, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 function LogoutModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] w-full max-w-sm p-8 mx-4 animate-in zoom-in-95 duration-300">
-        <div className="flex flex-col items-center text-center gap-5">
-          <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center ring-8 ring-red-50/50">
-            <LogOut className="w-8 h-8 text-red-500" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        transition={{ duration: 0.2 }}
+        className="bg-white border border-[#c8d8e4] rounded-2xl shadow-2xl w-full max-w-sm p-7 relative overflow-hidden"
+      >
+        <div className="flex flex-col items-center text-center gap-4">
+          <div className="w-14 h-14 bg-rose-50 border border-rose-100 rounded-2xl flex items-center justify-center">
+            <AlertCircle className="w-7 h-7 text-rose-500" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight">Sign out?</h3>
-            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-              You'll be securely signed out and returned to the login screen.
+            <h3 className="text-lg font-bold text-[#2b6777] tracking-tight">Sign out of session?</h3>
+            <p className="text-xs font-medium text-slate-500 mt-1.5 leading-relaxed">
+              You will be signed out of the dashboard and returned to the login screen.
             </p>
           </div>
-          <div className="flex gap-3 w-full pt-4">
+          <div className="flex gap-3 w-full pt-2">
             <button
               onClick={onCancel}
-              className="flex-1 py-3 bg-white border-2 border-slate-100 text-slate-600 rounded-2xl text-sm font-semibold hover:bg-slate-50 hover:border-slate-200 transition-all duration-200"
+              className="flex-1 py-2.5 bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={onConfirm}
-              className="flex-1 py-3 bg-red-500 text-white rounded-2xl text-sm font-semibold hover:bg-red-600 hover:shadow-lg hover:shadow-red-500/20 active:scale-[0.98] transition-all duration-200"
+              className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-500 shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
             >
+              <LogOut className="w-4 h-4" />
               Sign Out
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -46,29 +55,27 @@ export default function AppLayout() {
 
   const confirmLogout = () => {
     setShowLogoutModal(false);
-    // Clear any session state
     localStorage.removeItem('token');
     sessionStorage.clear();
-    // Redirect to login
     navigate('/login', { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100/50 flex">
-      {/* Decorative background blurs */}
-      <div className="fixed top-[-20%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary-500/5 blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-[-20%] right-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#f2f2f2] text-slate-800 flex relative overflow-hidden">
+      <CyberBackground />
 
-      {showLogoutModal && (
-        <LogoutModal
-          onConfirm={confirmLogout}
-          onCancel={() => setShowLogoutModal(false)}
-        />
-      )}
+      <AnimatePresence>
+        {showLogoutModal && (
+          <LogoutModal
+            onConfirm={confirmLogout}
+            onCancel={() => setShowLogoutModal(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <Sidebar onLogout={handleLogout} />
 
-      <div className="flex-1 ml-64 flex flex-col overflow-hidden relative z-10">
+      <div className="flex-1 ml-64 flex flex-col min-h-screen overflow-hidden relative z-10">
         <Header onLogout={handleLogout} />
         <main className="flex-1 p-8 overflow-y-auto overflow-x-hidden">
           <Outlet />
